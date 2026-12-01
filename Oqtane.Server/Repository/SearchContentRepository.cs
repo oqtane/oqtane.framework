@@ -45,8 +45,17 @@ namespace Oqtane.Repository
                 .Include(item => item.SearchContent)
                 .Include(item => item.SearchWord)
                 .Where(item => item.SearchContent.SiteId == searchQuery.SiteId)
-                .FilterByItems(keywords, (item, keyword) => item.SearchWord.Word.StartsWith(keyword), true)
-                .GroupBy(item => new
+                .FilterByItems(keywords, (item, keyword) => item.SearchWord.Word.StartsWith(keyword), true);
+
+            if (searchQuery.Properties?.Any() == true)
+            {
+                foreach (var key in searchQuery.Properties.Keys)
+                {
+                    searchContents = searchContents.Where(item => item.SearchContent.SearchContentProperties.Any(p => p.Name == key && p.Value == searchQuery.Properties[key]));
+                }
+            }
+
+            var searchResults = searchContents.GroupBy(item => new
                 {
                     item.SearchContent.SearchContentId,
                     item.SearchContent.SiteId,
@@ -76,44 +85,32 @@ namespace Oqtane.Repository
                     ContentModifiedBy = result.Key.ContentModifiedBy,
                     ContentModifiedOn = result.Key.ContentModifiedOn,
                     AdditionalContent = result.Key.AdditionalContent,
+                    SearchContentProperties = result.Any() ? result.FirstOrDefault().SearchContent.SearchContentProperties : new List<SearchContentProperty>(),
                     CreatedOn = result.Key.CreatedOn,
                     Count = result.Sum(group => group.Count)
                 });
 
-            if (searchQuery.Properties != null && searchQuery.Properties.Any())
-            {
-                searchContents = searchContents.Include(item => item.SearchContentProperties);
-            }
-
             if (!string.IsNullOrEmpty(searchQuery.IncludeEntities))
             {
-                searchContents = searchContents.Where(item => searchQuery.IncludeEntities.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains(item.EntityName));
+                searchResults = searchResults.Where(item => searchQuery.IncludeEntities.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains(item.EntityName));
             }
 
             if (!string.IsNullOrEmpty(searchQuery.ExcludeEntities))
             {
-                searchContents = searchContents.Where(item => !searchQuery.ExcludeEntities.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains(item.EntityName));
+                searchResults = searchResults.Where(item => !searchQuery.ExcludeEntities.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains(item.EntityName));
             }
 
             if (searchQuery.FromDate.Date != DateTime.MinValue.Date)
             {
-                searchContents = searchContents.Where(item => item.ContentModifiedOn >= searchQuery.FromDate);
+                searchResults = searchResults.Where(item => item.ContentModifiedOn >= searchQuery.FromDate);
             }
 
             if (searchQuery.ToDate.Date != DateTime.MaxValue.Date)
             {
-                searchContents = searchContents.Where(item => item.ContentModifiedOn <= searchQuery.ToDate);
+                searchResults = searchResults.Where(item => item.ContentModifiedOn <= searchQuery.ToDate);
             }
 
-            if (searchQuery.Properties != null && searchQuery.Properties.Any())
-            {
-                foreach (var property in searchQuery.Properties)
-                {
-                    searchContents = searchContents.Where(item => item.SearchContentProperties.Any(p => p.Name == property.Key && p.Value == property.Value));
-                }
-            }
-
-            return await searchContents.ToListAsync();
+            return await searchResults.ToListAsync();
         }
 
         public SearchContent AddSearchContent(SearchContent searchContent)
