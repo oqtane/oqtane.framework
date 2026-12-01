@@ -23,7 +23,7 @@ else
         </Header>
         <Row>
             <td>@context.Job.Name</td>
-            <td>@DisplayStatus(context.Job.IsExecuting, context.Succeeded)</td>
+            <td>@DisplayStatus(context)</td>
             <td>@UtcToLocal(context.StartDate)</td>
             <td>@UtcToLocal(context.FinishDate)</td>
             <td>@((MarkupString)DisplayServer(context.Server, context.Instance))</td>
@@ -54,23 +54,16 @@ else
         _jobLogs = await JobLogService.GetJobLogsAsync(jobId);
     }
 
-    private string DisplayStatus(bool isExecuting, bool? succeeded)
+    private string DisplayStatus(JobLog log)
     {
         var status = string.Empty;
-        if (isExecuting)
+        if (!log.FinishDate.HasValue)
         {
             status = Localizer["Executing"];
         }
         else
         {
-            if (succeeded != null && succeeded.Value)
-            {
-                status = Localizer["Succeeded"];
-            }
-            else
-            {
-                status = Localizer["Failed"];
-            }
+            status = log.Succeeded == true ? Localizer["Succeeded"] : Localizer["Failed"];
         }
 
         return status;
