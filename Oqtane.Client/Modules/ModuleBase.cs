@@ -329,8 +329,8 @@ namespace Oqtane.Modules
             return Utilities.AddUrlParameters(parameters);
         }
 
-        // template is in the form of a standard route template ie. "/{id}/{name}" and produces dictionary of key/value pairs
-        // if url parameters belong to a specific module you should embed a unique key into the route (ie. /!/blog/1) and validate the url parameter key in the module
+        // template is in the form of a standard route template ie. "/{id}/{name}" and produces a dictionary of key/value pairs
+        // segments can contain type constraints ie. "/{id:int}" which will validate the url parameter value and if the value is invalid it will not be added to the dictionary
         public virtual Dictionary<string, string> GetUrlParameters(string template = "")
         {
             var urlParameters = new Dictionary<string, string>();
@@ -338,7 +338,7 @@ namespace Oqtane.Modules
 
             if (string.IsNullOrEmpty(template))
             {
-                // no template will populate dictionary with generic "parameter#" keys
+                // if no template is provided, it will populate dictionary with generic "parameter#" keys
                 for (int i = 0; i < parameters.Length; i++)
                 {
                     urlParameters.TryAdd("parameter" + i, parameters[i]);
@@ -358,6 +358,47 @@ namespace Oqtane.Modules
                         {
                             // dynamic segment
                             key = key.Substring(1, key.Length - 2);
+                            if (key.Contains(":"))
+                            {
+                                // segment contains type constraint
+                                var type = key.Split(':')[1];
+                                key = key.Split(':')[0];
+
+                                // validate parameter value based on type constraint
+                                switch (type.ToLower())
+                                {
+                                    case "int":
+                                        key = (int.TryParse(parameters[i], out int _)) ? key : "";
+                                        break;
+                                    case "long":
+                                        key = (long.TryParse(parameters[i], out long _)) ? key : "";
+                                        break;
+                                    case "float":
+                                        key = (float.TryParse(parameters[i], out float _)) ? key : "";
+                                        break;
+                                    case "double":
+                                        key = (double.TryParse(parameters[i], out double _)) ? key : "";
+                                        break;
+                                    case "decimal":
+                                        key = (decimal.TryParse(parameters[i], out decimal _)) ? key : "";
+                                        break;
+                                    case "bool":
+                                        key = (bool.TryParse(parameters[i], out bool _)) ? key : "";
+                                        break;
+                                    case "guid":
+                                        key = (Guid.TryParse(parameters[i], out Guid _)) ? key : "";
+                                        break;
+                                    case "date":
+                                        key = (DateOnly.TryParse(parameters[i], out DateOnly _)) ? key : "";
+                                        break;
+                                    case "time":
+                                        key = (TimeOnly.TryParse(parameters[i], out TimeOnly _)) ? key : "";
+                                        break;
+                                    default:
+                                        // for other types, we can add more validation as needed
+                                        break;
+                                }
+                            }
                         }
                         else
                         {
@@ -369,7 +410,10 @@ namespace Oqtane.Modules
                     {
                         key = "parameter" + i.ToString();
                     }
-                    urlParameters.TryAdd(key, parameters[i]);
+                    if (key != "")
+                    {
+                        urlParameters.TryAdd(key, parameters[i]);
+                    }
                 }
             }
 
