@@ -38,6 +38,7 @@ namespace Oqtane.Controllers
 
         // GET: api/<controller>?type=x&search=y&price=z&package=a
         [HttpGet]
+        [Authorize(Roles = RoleNames.Host)]
         public async Task<IEnumerable<Package>> Get(string type, string search, string price, string package, string sort)
         {
             // get packages
@@ -68,6 +69,7 @@ namespace Oqtane.Controllers
 
         // GET: api/<controller>/updates/?type=x
         [HttpGet("updates")]
+        [Authorize(Roles = RoleNames.Host)]
         public async Task<IEnumerable<Package>> GetPackageUpdates(string type)
         {
             // get packages
@@ -140,8 +142,31 @@ namespace Oqtane.Controllers
             return package;
         }
 
+        // GET: api/<controller>/releases/?package=x
+        [HttpGet("releases")]
+        [Authorize(Roles = RoleNames.Host)]
+        public async Task<IEnumerable<string>> GetReleases(string package)
+        {
+            // get releases
+            List<string> releases = new List<string>();
+            var url = _configManager.GetSetting("PackageRegistryUrl", Constants.PackageRegistryUrl);
+            if (!string.IsNullOrEmpty(url))
+            {
+                url += $"/api/registry/releases/?package={package}";
+
+                using (var client = new HttpClient())
+                {
+                    client.DefaultRequestHeaders.Add("Referer", HttpContext.Request.Scheme + "://" + HttpContext.Request.Host.Value);
+                    client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue(Constants.PackageId, Constants.Version));
+                    releases = await GetJson<List<string>>(client, url);
+                }
+            }
+            return releases;
+        }
+
         // GET: api/<controller>/validate?email=x&password=y
         [HttpGet("validate")]
+        [Authorize(Roles = RoleNames.Host)]
         public async Task<Result> Get(string email, string password)
         {
             // get packages
