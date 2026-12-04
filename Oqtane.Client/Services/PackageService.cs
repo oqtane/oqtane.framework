@@ -65,6 +65,12 @@ namespace Oqtane.Services
         Task DownloadPackageAsync(string packageId, string version);
 
         /// <summary>
+        /// Returns a list of release versions based on package name
+        /// </summary>
+        /// <returns></returns>
+        Task<List<string>> GetReleasesAsync(string package);
+
+        /// <summary>
         /// Validates the account credentials with the package manager
         /// </summary>
         /// <param name="email"></param>
@@ -114,6 +120,11 @@ namespace Oqtane.Services
         public async Task DownloadPackageAsync(string packageId, string version)
         {
             await PostAsync($"{Apiurl}?packageid={packageId}&version={version}&download=true&install=true");
+        }
+
+        public async Task<List<string>> GetReleasesAsync(string package)
+        {
+            return await GetJsonAsync<List<string>>($"{Apiurl}/releases/?package={package}");
         }
 
         public async Task<Result> ValidateAccountAsync(string email, string password)

@@ -1,12 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
-using System.Collections.Generic;
-using Oqtane.Shared;
 using System;
-using Microsoft.AspNetCore.Hosting;
-using Oqtane.Infrastructure;
-using Microsoft.AspNetCore.Http.Features;
+using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Mvc;
+using Oqtane.Infrastructure;
+using Oqtane.Shared;
 
 namespace Oqtane.Controllers
 {
@@ -45,6 +46,8 @@ namespace Oqtane.Controllers
                     systeminfo.Add("ServerTime", DateTime.UtcNow.ToString());
                     var feature = HttpContext.Features.Get<IHttpConnectionFeature>();
                     systeminfo.Add("IPAddress", feature?.LocalIpAddress?.ToString());
+                    systeminfo.Add("EntryAssemblyName", Assembly.GetEntryAssembly().GetName().Name);
+                    systeminfo.Add("EntryAssemblyPath", Assembly.GetEntryAssembly().Location);
                     break;
                 case "configuration":
                     systeminfo.Add("InstallationId", _configManager.GetInstallationId());
