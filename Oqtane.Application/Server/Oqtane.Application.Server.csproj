@@ -37,7 +37,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Oqtane.Server" Version="10.3.2" />
+    <PackageReference Include="Oqtane.Server" Version="10.3.3" />
   </ItemGroup>
 	
 </Project>
