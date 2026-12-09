@@ -20,13 +20,13 @@
       <group targetFramework="net11.0">
         <dependency id="Oqtane.Client" version="11.0.0" exclude="Build,Analyzers" />
         <dependency id="Oqtane.Shared" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.AspNetCore.Components.WebAssembly.Server" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.AspNetCore.Identity.EntityFrameworkCore" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.AspNetCore.Authentication.OpenIdConnect" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.EntityFrameworkCore.Relational" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.EntityFrameworkCore" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.Extensions.Caching.StackExchangeRedis" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNetCore.Components.WebAssembly.Server" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNetCore.Identity.EntityFrameworkCore" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNetCore.Authentication.OpenIdConnect" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.EntityFrameworkCore.Relational" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.EntityFrameworkCore" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Extensions.Caching.StackExchangeRedis" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" version="11.0.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.92.0" exclude="Build,Analyzers" />
         <dependency id="SixLabors.ImageSharp" version="4.1.4" exclude="Build,Analyzers" />
         <dependency id="HtmlAgilityPack" version="1.13.1" exclude="Build,Analyzers" />
@@ -40,9 +40,9 @@
         <dependency id="MySql.EntityFrameworkCore" version="11.0.0-preview" exclude="Build,Analyzers" />
         <dependency id="EFCore.NamingConventions" version="11.0.0" exclude="Build,Analyzers" />
         <dependency id="Npgsql.EntityFrameworkCore.PostgreSQL" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.EntityFrameworkCore.Sqlite" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.EntityFrameworkCore.Sqlite" version="11.0.1" exclude="Build,Analyzers" />
         <dependency id="SQLitePCLRaw.bundle_e_sqlite3" version="3.0.5" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.EntityFrameworkCore.SqlServer" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.EntityFrameworkCore.SqlServer" version="11.0.1" exclude="Build,Analyzers" />
       </group>
     </dependencies>
     <frameworkReferences>
