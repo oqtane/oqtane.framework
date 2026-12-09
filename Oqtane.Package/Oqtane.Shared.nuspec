@@ -19,7 +19,7 @@
     <dependencies>
       <group targetFramework="net11.0">
         <dependency id="Microsoft.EntityFrameworkCore" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.AspNetCore.Http.Abstractions" version="2.3.14" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNetCore.Http.Abstractions" version="2.3.15" exclude="Build,Analyzers" />
         <dependency id="NodaTime" version="3.3.7" exclude="Build,Analyzers" />
       </group>
     </dependencies>
