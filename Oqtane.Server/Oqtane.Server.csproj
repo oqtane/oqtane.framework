@@ -36,11 +36,11 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="11.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Identity.Client" Version="4.92.0" />
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.93.0" />
     <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
-    <PackageReference Include="MailKit" Version="5.0.0" />
+    <PackageReference Include="MailKit" Version="5.1.0" />
     <PackageReference Include="ZiggyCreatures.FusionCache" Version="2.10.0" />
     <PackageReference Include="ZiggyCreatures.FusionCache.Locking.Distributed.Redis" Version="2.10.0" />
     <PackageReference Include="ZiggyCreatures.FusionCache.Serialization.SystemTextJson" Version="2.10.0" />
