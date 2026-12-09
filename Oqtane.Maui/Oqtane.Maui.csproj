@@ -59,6 +59,7 @@
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
 		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
 		<PackageReference Include="Microsoft.Extensions.Localization" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.15" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
 	</ItemGroup>
