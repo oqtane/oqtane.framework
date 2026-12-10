@@ -59,6 +59,13 @@
 
             try
             {
+                var existingRoles = await RoleService.GetRolesAsync(PageState.Page.SiteId, true);
+                if (existingRoles.Any(r => r.Name.Equals(role.Name?.Trim(), StringComparison.OrdinalIgnoreCase)))
+                {
+                    AddModuleMessage(Localizer["Error.RoleExists"], MessageType.Warning);
+                    return;
+                }
+
                 role = await RoleService.AddRoleAsync(role);
                 await logger.LogInformation("Role Added {Role}", role);
 
