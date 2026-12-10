@@ -234,7 +234,7 @@ Backlog
 
 [5.2.2](https://github.com/oqtane/oqtane.framework/releases/tag/v5.2.2) (Sep 23, 2024)
 - [x] Stabilization improvements
-- [x] Support for Security Stamp to faciliate Logout Everywhere
+- [x] Support for Security Stamp to facilitate Logout Everywhere
 - [x] Role synchronization from External Login identity providers
 
 [5.2.1](https://github.com/oqtane/oqtane.framework/releases/tag/v5.2.1) (Aug 22, 2024)
