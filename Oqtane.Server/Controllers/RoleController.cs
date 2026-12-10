@@ -7,6 +7,8 @@ using Oqtane.Shared;
 using Oqtane.Infrastructure;
 using Oqtane.Repository;
 using System.Net;
+using System.Linq;
+using System;
 
 namespace Oqtane.Controllers
 {
@@ -78,7 +80,7 @@ namespace Oqtane.Controllers
         [Authorize(Policy = $"{EntityNames.Role}:{PermissionNames.Write}:{RoleNames.Admin}")]
         public Role Post([FromBody] Role role)
         {
-            if (ModelState.IsValid && role.SiteId == _alias.SiteId)
+            if (ModelState.IsValid && role.SiteId == _alias.SiteId && ValidateRole(-1, role))
             {
                 role = _roles.AddRole(role);
                 _syncManager.AddSyncEvent(_alias, EntityNames.Role, role.RoleId, SyncEventActions.Create);
@@ -98,7 +100,7 @@ namespace Oqtane.Controllers
         [Authorize(Policy = $"{EntityNames.Role}:{PermissionNames.Write}:{RoleNames.Admin}")]
         public Role Put(int id, [FromBody] Role role)
         {
-            if (ModelState.IsValid && role.SiteId == _alias.SiteId && role.RoleId == id && _roles.GetRole(role.RoleId, false) != null)
+            if (ModelState.IsValid && role.SiteId == _alias.SiteId && role.RoleId == id && _roles.GetRole(role.RoleId, false) != null && ValidateRole(id, role))
             {
                 role = _roles.UpdateRole(role);
                 _syncManager.AddSyncEvent(_alias, EntityNames.Role, role.RoleId, SyncEventActions.Update);
@@ -130,6 +132,17 @@ namespace Oqtane.Controllers
                 _logger.Log(LogLevel.Error, this, LogFunction.Security, "Unauthorized Role Delete Attempt {RoleId}", id);
                 HttpContext.Response.StatusCode = (int)HttpStatusCode.Forbidden;
             }
+        }
+
+        private bool ValidateRole(int id, Role role)
+        {
+            if(!role.SiteId.HasValue || string.IsNullOrWhiteSpace(role.Name))
+            {
+                return false;
+            }
+
+            var existingRoles = _roles.GetRoles(role.SiteId.Value, true);
+            return !existingRoles.Any(r => r.RoleId != id && r.Name.Equals(role.Name, StringComparison.OrdinalIgnoreCase));
         }
     }
 }

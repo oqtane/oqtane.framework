@@ -694,7 +694,7 @@ namespace Oqtane.Managers
             var folderProvider = _storageProviderFactory.GetProvider(file.Folder);
             if (await folderProvider.FileExistsAsync(file.Folder, file.Name))
             {
-                var roles = _roles.GetRoles(siteId).ToList();
+                var roles = _roles.GetRoles(siteId, true).ToList();
                 var profiles = _profiles.GetProfiles(siteId).ToList();
 
                 try
@@ -789,7 +789,7 @@ namespace Oqtane.Managers
                                                     role = _roles.AddRole(role);
                                                     roles.Add(role);
                                                 }
-                                                if (role != null)
+                                                if (role != null && !role.Name.Equals(RoleNames.Host))
                                                 {
                                                     var userrole = _userRoles.GetUserRole(user.UserId, role.RoleId, false);
                                                     if (userrole == null)
