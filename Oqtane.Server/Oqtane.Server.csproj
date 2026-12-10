@@ -37,6 +37,7 @@
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="11.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" Version="11.0.1" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.93.0" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" /> <!-- overrides transient dependencies to address vulnerability -->
     <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />

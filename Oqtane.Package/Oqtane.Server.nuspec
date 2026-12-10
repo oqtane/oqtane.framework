@@ -28,6 +28,7 @@
         <dependency id="Microsoft.Extensions.Caching.StackExchangeRedis" version="11.0.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" version="11.0.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.93.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Bcl.Cryptography" version="11.0.1" exclude="Build,Analyzers" />
         <dependency id="SixLabors.ImageSharp" version="4.1.4" exclude="Build,Analyzers" />
         <dependency id="HtmlAgilityPack" version="1.13.1" exclude="Build,Analyzers" />
         <dependency id="Swashbuckle.AspNetCore" version="11.0.1" exclude="Build,Analyzers" />
