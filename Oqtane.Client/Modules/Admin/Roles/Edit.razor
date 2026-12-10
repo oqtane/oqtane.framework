@@ -89,6 +89,13 @@
 
             try
             {
+                var existingRoles = await RoleService.GetRolesAsync(PageState.Page.SiteId, true);
+                if (existingRoles.Any(r => r.RoleId != _roleid && r.Name.Equals(role.Name?.Trim(), StringComparison.OrdinalIgnoreCase)))
+                {
+                    AddModuleMessage(Localizer["Error.RoleExists"], MessageType.Warning);
+                    return;
+                }
+
                 role = await RoleService.UpdateRoleAsync(role);
                 await logger.LogInformation("Role Saved {Role}", role);
                 NavigationManager.NavigateTo(NavigateUrl());
