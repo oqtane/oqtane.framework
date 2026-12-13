@@ -164,6 +164,7 @@ namespace Oqtane.Controllers
                         new Permission(PermissionNames.Edit, RoleNames.Admin, true),
                     };
                 }
+                // user must have access to parent folder
                 if (_userPermissions.IsAuthorized(User, PermissionNames.Edit, permissions))
                 {
                     // folder must have parentid and name must be valid
@@ -182,6 +183,9 @@ namespace Oqtane.Controllers
                         {
                             folder.StorageProviderType = Constants.PrivateStorageProvider;
                         }
+
+                        // system folders cannot be created through API
+                        folder.IsSystem = false;
 
                         // add folder
                         folder = _folders.AddFolder(folder);
@@ -221,10 +225,27 @@ namespace Oqtane.Controllers
         [Authorize(Roles = RoleNames.Registered)]
         public async Task<Folder> PutAsync(int id, [FromBody] Folder folder)
         {
-            if (ModelState.IsValid && folder.SiteId == _alias.SiteId && folder.FolderId == id && _folders.GetFolder(folder.FolderId, false) != null && _userPermissions.IsAuthorized(User, folder.SiteId, EntityNames.Folder, folder.FolderId, PermissionNames.Edit))
+            if (ModelState.IsValid && folder.SiteId == _alias.SiteId && folder.FolderId == id && _folders.GetFolder(folder.FolderId, false) != null && _userPermissions.IsAuthorized(User, folder.SiteId, EntityNames.Folder, folder.FolderId, PermissionNames.Edit) && folder.FolderId != folder.ParentId)
             {
-                // folder name must be valid
-                if (folder.IsPathValid())
+                List<Permission> permissions = new List<Permission>();
+                if (folder.ParentId != null)
+                {
+                    // validate parent folder exists and belongs to this site
+                    var parent = _folders.GetFolder(folder.ParentId.Value);
+                    if (parent != null && parent.SiteId == _alias.SiteId)
+                    {
+                        permissions = parent.PermissionList;
+                    }
+                }
+                else
+                {
+                    permissions = new List<Permission> {
+                        new Permission(PermissionNames.Edit, RoleNames.Admin, true),
+                    };
+                }
+
+                // folder name must be valid and user must have access to parent folder
+                if (folder.IsPathValid() && _userPermissions.IsAuthorized(User, PermissionNames.Edit, permissions))
                 {
                     if (folder.ParentId != null)
                     {
@@ -243,6 +264,21 @@ namespace Oqtane.Controllers
 
                     // get existing folder
                     var existing = _folders.GetFolder(id, false);
+
+                    if (existing.IsSystem)
+                    {
+                        // system folders have some properties that cannot be changed
+                        folder.ParentId = existing.ParentId;
+                        folder.Name = existing.Name;
+                        folder.Path = existing.Path;
+                        folder.StorageProviderType = existing.StorageProviderType;
+                        folder.PermissionList = existing.PermissionList;
+                    }
+                    else
+                    {
+                        // system folders cannot be created through API
+                        folder.IsSystem = false;
+                    }
 
                     // update folder
                     folder = _folders.UpdateFolder(folder);
@@ -273,7 +309,7 @@ namespace Oqtane.Controllers
                 }
                 else
                 {
-                    _logger.Log(LogLevel.Information, this, LogFunction.Create, "Folder Name Not Valid {Folder}", folder);
+                    _logger.Log(LogLevel.Information, this, LogFunction.Create, "Folder Name Not Valid or User Not Authorized To Access Folder {Folder}", folder);
                     HttpContext.Response.StatusCode = (int)HttpStatusCode.Forbidden;
                     folder = null;
                 }
