@@ -454,7 +454,7 @@ namespace Oqtane.Controllers
                         {
                             authorized = true;
                         }
-                        if (authorized && _hostSiteSettingNames.Split(',').Contains(settingName))
+                        if (authorized && _hostSiteSettingNames.ToLower().Split(',').Contains(settingName.ToLower()))
                         {
                             authorized = User.IsInRole(RoleNames.Host);
                         }
