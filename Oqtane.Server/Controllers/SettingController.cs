@@ -421,6 +421,10 @@ namespace Oqtane.Controllers
         {
             bool authorized = false;
 
+            entityName = FormatName(entityName);
+            permissionName = FormatName(permissionName);
+            settingName = settingName.Trim();
+
             if (entityName == EntityNames.PageModule)
             {
                 entityName = EntityNames.Module;
@@ -454,7 +458,7 @@ namespace Oqtane.Controllers
                         {
                             authorized = true;
                         }
-                        if (authorized && _hostSiteSettingNames.ToLower().Split(',').Contains(settingName.ToLower()))
+                        if (authorized && _hostSiteSettingNames.ToLower().Split(',').Contains(settingName.ToLower().Trim()))
                         {
                             authorized = User.IsInRole(RoleNames.Host);
                         }
@@ -566,6 +570,7 @@ namespace Oqtane.Controllers
 
         private string FormatName(string name)
         {
+            name = name.Trim();
             if (!string.IsNullOrEmpty(name))
             {
                 // entity names and permission names are case sensitive
