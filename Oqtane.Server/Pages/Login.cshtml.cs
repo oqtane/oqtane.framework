@@ -10,6 +10,7 @@ using Oqtane.Infrastructure;
 using Oqtane.Managers;
 using Oqtane.Security;
 using Oqtane.Shared;
+using Oqtane.Repository;
 
 namespace Oqtane.Pages
 {
@@ -19,13 +20,15 @@ namespace Oqtane.Pages
         private readonly UserManager<IdentityUser> _identityUserManager;
         private readonly SignInManager<IdentityUser> _identitySignInManager;
         private readonly IUserManager _userManager;
+        private readonly ISettingRepository _settings;
         private readonly ILogManager _logger;
 
-        public LoginModel(UserManager<IdentityUser> identityUserManager, SignInManager<IdentityUser> identitySignInManager, IUserManager userManager, ILogManager logger)
+        public LoginModel(UserManager<IdentityUser> identityUserManager, SignInManager<IdentityUser> identitySignInManager, IUserManager userManager, ISettingRepository settings, ILogManager logger)
         {
             _identityUserManager = identityUserManager;
             _identitySignInManager = identitySignInManager;
             _userManager = userManager;
+            _settings = settings;
             _logger = logger;
         }
 
@@ -44,7 +47,17 @@ namespace Oqtane.Pages
                         var user = _userManager.GetUser(identityuser.UserName, alias.SiteId);
                         if (user != null && !user.IsDeleted && UserSecurity.ContainsRole(user.Roles, RoleNames.Registered))
                         {
-                            validuser = true;
+                            var settings = _settings.GetSettings(EntityNames.Site, user.SiteId);
+
+                            // check 2 factor authentication
+                            if (_settings.GetSettingValue(settings, "LoginOptions:TwoFactor", "false") == "false" && !user.TwoFactorRequired)
+                            {
+                                // check email confirmation
+                                if (!bool.Parse(_settings.GetSettingValue(settings, "LoginOptions:RequireConfirmedEmail", "true")) || await _identityUserManager.IsEmailConfirmedAsync(identityuser))
+                                {
+                                    validuser = true;
+                                }
+                            }
                         }
                     }
                 }
