@@ -74,6 +74,16 @@ namespace Oqtane.Controllers
         {
             if (ModelState.IsValid && _alias.SiteId == site.SiteId)
             {
+                if (!User.IsInRole(RoleNames.Host))
+                {
+                    // only host users can modify some Site properties
+                    var existing = await _siteService.GetSiteAsync(site.SiteId);
+                    site.RenderMode = existing.RenderMode;
+                    site.EnhancedNavigation = existing.EnhancedNavigation;
+                    site.Runtime = existing.Runtime;
+                    site.Prerender = existing.Prerender;
+                    site.Hybrid = existing.Hybrid;
+                }
                 site = await _siteService.UpdateSiteAsync(site);
             }
             else
