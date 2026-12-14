@@ -247,30 +247,34 @@ namespace Oqtane.Controllers
             {
                 userRole.Role = _roles.GetRole(userRole.RoleId);
             }
-            if (User.IsInRole(RoleNames.Host))
+            // validate integrity of object
+            if (userRole.RoleId == userRole.Role.RoleId && (userRole.User == null || userRole.UserId == userRole.User.UserId))
             {
-                if (userRole.Role.SiteId == null || userRole.Role.SiteId == _alias.SiteId)
+                if (User.IsInRole(RoleNames.Host))
                 {
-                    // ensure user is registered for the site
-                    var userRoles = _userRoles.GetUserRoles(userRole.UserId, _alias.SiteId);
-                    if (userRoles.Any(item => item.Role.Name == RoleNames.Registered))
-                    {
-                        valid = true;
-                    }
-                }
-            }
-            else
-            {
-                if (userRole.Role.SiteId == _alias.SiteId)
-                {
-                    // only existing host users are allowed to add the host role
-                    if (userRole.Role.Name != RoleNames.Host)
+                    if (userRole.Role.SiteId == null || userRole.Role.SiteId == _alias.SiteId)
                     {
                         // ensure user is registered for the site
-                        var userRoles = _userRoles.GetUserRoles(userRole.UserId, userRole.Role.SiteId.Value);
+                        var userRoles = _userRoles.GetUserRoles(userRole.UserId, _alias.SiteId);
                         if (userRoles.Any(item => item.Role.Name == RoleNames.Registered))
                         {
                             valid = true;
+                        }
+                    }
+                }
+                else
+                {
+                    if (userRole.Role.SiteId == _alias.SiteId)
+                    {
+                        // only existing host users are allowed to add the host role
+                        if (userRole.Role.Name != RoleNames.Host)
+                        {
+                            // ensure user is registered for the site
+                            var userRoles = _userRoles.GetUserRoles(userRole.UserId, userRole.Role.SiteId.Value);
+                            if (userRoles.Any(item => item.Role.Name == RoleNames.Registered))
+                            {
+                                valid = true;
+                            }
                         }
                     }
                 }
