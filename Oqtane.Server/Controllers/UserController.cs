@@ -335,6 +335,7 @@ namespace Oqtane.Controllers
             if (ModelState.IsValid)
             {
                 user = await _userManager.ResetPassword(user, token);
+                user = Filter(user);
             }
             return user;
         }
@@ -346,6 +347,9 @@ namespace Oqtane.Controllers
             if (ModelState.IsValid && !string.IsNullOrEmpty(token))
             {
                 user = _userManager.VerifyTwoFactor(user, token);
+                var authenticated = (user != null) ? user.IsAuthenticated : false;
+                user = Filter(user);
+                user.IsAuthenticated = authenticated;
             }
             else
             {
