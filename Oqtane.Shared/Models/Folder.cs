@@ -130,11 +130,14 @@ namespace Oqtane.Models
             }
             set
             {
-                StorageProviderType = value?.ToLower() switch
+                if(!string.IsNullOrWhiteSpace(value))
                 {
-                    "public" => Constants.PublicStorageProvider,
-                    _ => Constants.PrivateStorageProvider // default to private storage provider
-                };
+                    StorageProviderType = value?.ToLower() switch
+                    {
+                        "public" => Constants.PublicStorageProvider,
+                        _ => Constants.PrivateStorageProvider // default to private storage provider
+                    };
+                }
             }
         }
 
