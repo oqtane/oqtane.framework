@@ -191,11 +191,27 @@ namespace Oqtane.Managers
                     if (succeeded)
                     {
                         // a user is registering for a new site - ensure their password is valid
-                        var result = await _identitySignInManager.CheckPasswordSignInAsync(identityuser, user.Password, false);
+                        var result = await _identitySignInManager.CheckPasswordSignInAsync(identityuser, user.Password, true);
                         succeeded = result.Succeeded;
                         if (!succeeded)
                         {
-                            errors = "User Already Exists In Installation But Cannot Be Added To A Site Because The Password Provided Is Not Valid";
+                            if (result.IsLockedOut)
+                            {
+                                user = GetUser(user.Username, user.SiteId);
+                                string siteName = _sites.GetSite(user.SiteId).Name;
+                                string subject = _localizer["UserLockoutEmailSubject"];
+                                subject = subject.Replace("[SiteName]", siteName);
+                                string body = _localizer["UserLockoutEmailBody"].Value;
+                                body = body.Replace("[UserDisplayName]", user.DisplayName);
+                                body = body.Replace("[SiteName]", siteName);
+                                var notification = new Notification(user.SiteId, user, subject, body);
+                                _notifications.AddNotification(notification);
+                                errors = "User Lockout Notification Sent Due To Repeated User Registrations With Invalid Password";
+                            }
+                            else
+                            {
+                                errors = "User Already Exists In Installation But Cannot Be Added To A Site Because The Password Provided Is Not Valid";
+                            }
                         }
                         user.EmailConfirmed = succeeded;
                     }
@@ -694,7 +710,7 @@ namespace Oqtane.Managers
             var folderProvider = _storageProviderFactory.GetProvider(file.Folder);
             if (await folderProvider.FileExistsAsync(file.Folder, file.Name))
             {
-                var roles = _roles.GetRoles(siteId).ToList();
+                var roles = _roles.GetRoles(siteId, true).ToList();
                 var profiles = _profiles.GetProfiles(siteId).ToList();
 
                 try
@@ -789,7 +805,7 @@ namespace Oqtane.Managers
                                                     role = _roles.AddRole(role);
                                                     roles.Add(role);
                                                 }
-                                                if (role != null)
+                                                if (role != null && !role.Name.Equals(RoleNames.Host))
                                                 {
                                                     var userrole = _userRoles.GetUserRole(user.UserId, role.RoleId, false);
                                                     if (userrole == null)

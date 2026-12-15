@@ -140,8 +140,9 @@ namespace Oqtane.Controllers
                     }
 
                     // get module and theme assemblies for site
-                    var assemblies = _moduleDefinitions.GetAssemblies(alias.SiteId);
-                    assemblies.Concat(_themes.GetAssemblies(alias.SiteId));
+                    var assemblies = _moduleDefinitions.GetAssemblies(alias.SiteId)
+                        .Union(_themes.GetAssemblies(alias.SiteId))
+                        .ToList();
 
                     // populate assembly list
                     foreach (var assembly in assemblies)

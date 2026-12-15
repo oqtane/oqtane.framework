@@ -128,7 +128,7 @@
 <NavLink class="btn btn-secondary" href="@CloseUrl()">@SharedLocalizer["Cancel"]</NavLink>
 
 @code {
-	private bool _initialized = false;
+    private bool _initialized = false;
     private int _logId;
     private string _logDate = string.Empty;
     private string _level = string.Empty;
@@ -147,60 +147,63 @@
     private string _server = string.Empty;
     private string _instance = string.Empty;
 
-	public override string UrlParametersTemplate => "/{id}";
-	public override SecurityAccessLevel SecurityAccessLevel => SecurityAccessLevel.Host;
+    public override string UrlParametersTemplate => "/{id:int}";
+    public override SecurityAccessLevel SecurityAccessLevel => SecurityAccessLevel.Host;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            _logId = Int32.Parse(UrlParameters["id"]);
-            var log = await LogService.GetLogAsync(_logId);
-            if (log != null)
+            if (UrlParameters.ContainsKey("id"))
             {
-                _logDate = UtcToLocal(log.LogDate).Value.ToString(CultureInfo.CurrentCulture);
-                _level = log.Level;
-                _feature = log.Feature;
-                _function = log.Function;
-                _category = log.Category;
-
-                if (log.PageId != null)
+                _logId = Int32.Parse(UrlParameters["id"]);
+                var log = await LogService.GetLogAsync(_logId);
+                if (log != null)
                 {
-                    var page = await PageService.GetPageAsync(log.PageId.Value);
-                    if (page != null)
-                    {
-                        _pageName = page.Name;
-                    }
-                }
+                    _logDate = UtcToLocal(log.LogDate).Value.ToString(CultureInfo.CurrentCulture);
+                    _level = log.Level;
+                    _feature = log.Feature;
+                    _function = log.Function;
+                    _category = log.Category;
 
-                if (log.PageId != null && log.ModuleId != null && log.ModuleId != -1)
-                {
-                    var pagemodule = await PageModuleService.GetPageModuleAsync(log.PageId.Value, log.ModuleId.Value);
-                    if (pagemodule != null)
+                    if (log.PageId != null)
                     {
-                        _moduleTitle = pagemodule.Title;
+                        var page = await PageService.GetPageAsync(log.PageId.Value);
+                        if (page != null)
+                        {
+                            _pageName = page.Name;
+                        }
                     }
-                }
 
-                if (log.UserId != null)
-                {
-                    var user = await UserService.GetUserAsync(log.UserId.Value, PageState.Site.SiteId);
-                    if (user != null)
+                    if (log.PageId != null && log.ModuleId != null && log.ModuleId != -1)
                     {
-                        _username = user.Username;
+                        var pagemodule = await PageModuleService.GetPageModuleAsync(log.PageId.Value, log.ModuleId.Value);
+                        if (pagemodule != null)
+                        {
+                            _moduleTitle = pagemodule.Title;
+                        }
                     }
-                }
 
-                _url = log.Url;
-                _remoteIPAddress = log.RemoteIPAddress;
-                _template = log.MessageTemplate;
-                _message = log.Message;
-                _exception = log.Exception;
-                _properties = log.Properties;
-                _server = log.Server;
-                _instance = log.Instance;
-				_initialized = true;
+                    if (log.UserId != null)
+                    {
+                        var user = await UserService.GetUserAsync(log.UserId.Value, PageState.Site.SiteId);
+                        if (user != null)
+                        {
+                            _username = user.Username;
+                        }
+                    }
+
+                    _url = log.Url;
+                    _remoteIPAddress = log.RemoteIPAddress;
+                    _template = log.MessageTemplate;
+                    _message = log.Message;
+                    _exception = log.Exception;
+                    _properties = log.Properties;
+                    _server = log.Server;
+                    _instance = log.Instance;
+                }
             }
+            _initialized = true;
         }
         catch (Exception ex)
         {

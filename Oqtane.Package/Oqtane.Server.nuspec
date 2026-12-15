@@ -2,7 +2,7 @@
 <package>
   <metadata>
     <id>Oqtane.Server</id>
-    <version>11.0.0</version>
+    <version>11.0.1</version>
     <authors>Shaun Walker</authors>
     <owners>.NET Foundation</owners>
     <title>Oqtane Framework</title>
@@ -12,37 +12,38 @@
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <license type="expression">MIT</license>
     <projectUrl>https://github.com/oqtane/oqtane.framework</projectUrl>
-    <releaseNotes>https://github.com/oqtane/oqtane.framework/releases/tag/v10.3.1</releaseNotes>
+    <releaseNotes>https://github.com/oqtane/oqtane.framework/releases/tag/v11.0.1</releaseNotes>
     <readme>readme.md</readme>
     <icon>icon.png</icon>
     <tags>oqtane</tags>
     <dependencies>
       <group targetFramework="net11.0">
-        <dependency id="Oqtane.Client" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Oqtane.Shared" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.AspNetCore.Components.WebAssembly.Server" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.AspNetCore.Identity.EntityFrameworkCore" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.AspNetCore.Authentication.OpenIdConnect" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.EntityFrameworkCore.Relational" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.EntityFrameworkCore" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.Extensions.Caching.StackExchangeRedis" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.Identity.Client" version="4.92.0" exclude="Build,Analyzers" />
-        <dependency id="SixLabors.ImageSharp" version="4.1.3" exclude="Build,Analyzers" />
+        <dependency id="Oqtane.Client" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Oqtane.Shared" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNetCore.Components.WebAssembly.Server" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNetCore.Identity.EntityFrameworkCore" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNetCore.Authentication.OpenIdConnect" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.EntityFrameworkCore.Relational" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.EntityFrameworkCore" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Extensions.Caching.StackExchangeRedis" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Identity.Client" version="4.93.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Bcl.Cryptography" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="SixLabors.ImageSharp" version="4.1.4" exclude="Build,Analyzers" />
         <dependency id="HtmlAgilityPack" version="1.13.1" exclude="Build,Analyzers" />
-        <dependency id="Swashbuckle.AspNetCore" version="11.0.0" exclude="Build,Analyzers" />
-        <dependency id="MailKit" version="5.0.0" exclude="Build,Analyzers" />
-        <dependency id="ZiggyCreatures.FusionCache" version="2.9.0" exclude="Build,Analyzers" />
-        <dependency id="ZiggyCreatures.FusionCache.Locking.Distributed.Redis" version="2.9.0" exclude="Build,Analyzers" />
-        <dependency id="ZiggyCreatures.FusionCache.Serialization.SystemTextJson" version="2.9.0" exclude="Build,Analyzers" />
-        <dependency id="ZiggyCreatures.FusionCache.Backplane.StackExchangeRedis" version="2.9.0" exclude="Build,Analyzers" />
+        <dependency id="Swashbuckle.AspNetCore" version="11.0.1" exclude="Build,Analyzers" />
+        <dependency id="MailKit" version="5.1.0" exclude="Build,Analyzers" />
+        <dependency id="ZiggyCreatures.FusionCache" version="2.10.0" exclude="Build,Analyzers" />
+        <dependency id="ZiggyCreatures.FusionCache.Locking.Distributed.Redis" version="2.10.0" exclude="Build,Analyzers" />
+        <dependency id="ZiggyCreatures.FusionCache.Serialization.SystemTextJson" version="2.10.0" exclude="Build,Analyzers" />
+        <dependency id="ZiggyCreatures.FusionCache.Backplane.StackExchangeRedis" version="2.10.0" exclude="Build,Analyzers" />
         <dependency id="MySql.Data" version="26.10.0" exclude="Build,Analyzers" />
         <dependency id="MySql.EntityFrameworkCore" version="11.0.0-preview" exclude="Build,Analyzers" />
-        <dependency id="EFCore.NamingConventions" version="10.0.1" exclude="Build,Analyzers" />
-        <dependency id="Npgsql.EntityFrameworkCore.PostgreSQL" version="11.0.0-rc.3" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.EntityFrameworkCore.Sqlite" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="EFCore.NamingConventions" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="Npgsql.EntityFrameworkCore.PostgreSQL" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.EntityFrameworkCore.Sqlite" version="11.0.1" exclude="Build,Analyzers" />
         <dependency id="SQLitePCLRaw.bundle_e_sqlite3" version="3.0.5" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.EntityFrameworkCore.SqlServer" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.EntityFrameworkCore.SqlServer" version="11.0.1" exclude="Build,Analyzers" />
       </group>
     </dependencies>
     <frameworkReferences>

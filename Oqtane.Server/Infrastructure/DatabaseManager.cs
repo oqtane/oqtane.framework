@@ -307,8 +307,12 @@ namespace Oqtane.Infrastructure
                         using (var masterDbContext = new MasterDBContext(new DbContextOptions<MasterDBContext>(), null, _config))
                         {
                             AddEFMigrationsHistory(sql, install.ConnectionString, install.DatabaseType, "", true);
+                            // set command timeout to 2 minutes for migrations (default is 30 seconds for most providers)
+                            masterDbContext.Database.SetCommandTimeout(120);
                             // push latest model into database
                             masterDbContext.Database.Migrate();
+                            // reset command timeout to default
+                            masterDbContext.Database.SetCommandTimeout(null);
                             result.Success = true;
                         }
                     }
@@ -416,8 +420,12 @@ namespace Oqtane.Infrastructure
                                 using (var tenantDbContext = new TenantDBContext(new DbContextOptions<TenantDBContext>(), DBContextDependencies))
                                 {
                                     AddEFMigrationsHistory(sql, connectionString, tenant.DBType, tenant.Version, false);
+                                    // set command timeout to 2 minutes for migrations (default is 30 seconds for most providers)
+                                    tenantDbContext.Database.SetCommandTimeout(120);
                                     // push latest model into database
                                     tenantDbContext.Database.Migrate();
+                                    // reset command timeout to default
+                                    tenantDbContext.Database.SetCommandTimeout(null);
                                 }
                             }
                             else

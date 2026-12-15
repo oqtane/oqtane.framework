@@ -19,7 +19,7 @@
 		<ApplicationId>com.oqtane.maui</ApplicationId>
     
 		<!-- Versions -->
-		<ApplicationDisplayVersion>11.0.0</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>11.0.1</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
@@ -55,10 +55,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="11.0.0" />
-		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Localization" Version="11.0.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="11.0.1" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Localization" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.15" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
 	</ItemGroup>

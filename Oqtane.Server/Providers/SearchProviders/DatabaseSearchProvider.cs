@@ -201,6 +201,9 @@ namespace Oqtane.Providers
         {
             content = FormatContent(content);
 
+            //remove html tags from the content
+            content = Regex.Replace(content, "<.*?>", string.Empty);
+
             var words = new Dictionary<string, int>();
 
             if (!string.IsNullOrEmpty(content))

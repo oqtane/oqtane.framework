@@ -7,7 +7,7 @@
 <div class="row mb-1 align-items-center">
     <Oqtane.Modules.Controls.Label Class="col-sm-3" For="folderpath" ResourceKey="FolderPath" ResourceType="@resourceType" HelpText="A relative path on the local server">Folder Path: </Oqtane.Modules.Controls.Label>
     <div class="col-sm-9">
-        <input id="folderpath" class="form-control" @bind="@_folderPath" />
+        <input id="folderpath" class="form-control" @bind="@_folderPath" required />
     </div>
 </div>
 
@@ -28,9 +28,12 @@
 
     public async Task UpdateSettingsAsync(int folderId)
     {
-        var settings = await SettingService.GetSettingsAsync(EntityNames.Folder, folderId);
-        SettingService.SetSetting(settings, "FolderPath", _folderPath);
+        if(_folderPath.IsPathOrFileValid())
+        {
+            var settings = await SettingService.GetSettingsAsync(EntityNames.Folder, folderId);
+            SettingService.SetSetting(settings, "FolderPath", _folderPath);
 
-        await SettingService.UpdateFolderSettingsAsync(settings, folderId);
+            await SettingService.UpdateFolderSettingsAsync(settings, folderId);
+        }
     }
 }

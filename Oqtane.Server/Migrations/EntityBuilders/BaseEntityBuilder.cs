@@ -379,6 +379,12 @@ namespace Oqtane.Migrations.EntityBuilders
             ActiveDatabase.AlterStringColumn(_migrationBuilder, RewriteName(name), RewriteName(EntityTableName), length, nullable, unicode, index);
         }
 
+        // rename column
+        public void RenameColumn(string oldName, string newName)
+        {
+            _migrationBuilder.RenameColumn(RewriteName(oldName), RewriteName(EntityTableName), RewriteName(newName));
+        }
+
         // drop column
         public void DropColumn(string name)
         {

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Microsoft.AspNetCore.Hosting;
 using Oqtane.Infrastructure;
@@ -9,6 +10,7 @@ namespace Oqtane.Providers
 {
     public class CustomStorageProvider : PublicStorageProvider
     {
+        private const string RootFolderName = "Custom";
         private readonly IFolderRepository _folderRepository;
         private readonly ISettingRepository _settingRepository;
         private readonly IWebHostEnvironment _environment;
@@ -39,6 +41,10 @@ namespace Oqtane.Providers
             if (settings.Any(item => item.SettingName == "FolderPath"))
             {
                 _folderPath = settings.First(item => item.SettingName == "FolderPath").SettingValue;
+                if(!_folderPath.IsPathOrFileValid())
+                {
+                    _folderPath = string.Empty;
+                }
             }
         }
 
@@ -46,10 +52,7 @@ namespace Oqtane.Providers
         {
             if (folder != null)
             {
-                if (!string.IsNullOrEmpty(_folderPath))
-                {
-                    return Utilities.PathCombine(_environment.ContentRootPath, _folderPath);
-                }
+                return Utilities.PathCombine(_environment.ContentRootPath, RootFolderName, _folderPath);
             }
             return "";
         }

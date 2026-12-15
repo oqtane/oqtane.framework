@@ -4,7 +4,6 @@
 @inject IFileService FileService
 @inject ISettingService SettingService
 @inject IServiceProvider ServiceProvider
-@inject IStorageProviderFactory StorageProviderFactory
 @inject NavigationManager NavigationManager
 @inject IStringLocalizer<Edit> Localizer
 @inject IStringLocalizer<SharedResources> SharedLocalizer
@@ -209,7 +208,7 @@
     private string _capacity = "0";
     private string _cachecontrol = string.Empty;
     private string _imagesizes = string.Empty;
-    private bool _isSystem;
+    private bool _isSystem = false;
     private List<Permission> _permissions = null;
     private string _createdBy;
     private DateTime _createdOn;

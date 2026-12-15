@@ -10,9 +10,11 @@ Oqtane is "Rocket Fuel for Blazor" as it provides powerful capabilities to accel
 
 Oqtane is being developed based on some fundamental principles which are outlined in the [Oqtane Philosophy](https://www.oqtane.org/blog/!/20/oqtane-philosophy). This project is an official member of the .NET Foundation and is governed by the **[.NET Foundation Contributor Covenant Code of Conduct](https://dotnetfoundation.org/code-of-conduct)**
 
-# Latest Release
+# Latest Release (December 15, 2026)
 
-[11.0.0](https://github.com/oqtane/oqtane.framework/releases/tag/v11.0.0) was released on November 18, 2026.
+.NET 11: [11.0.1](https://github.com/oqtane/oqtane.framework/releases/tag/v11.0.1) 
+
+.NET 10: [10.3.3](https://github.com/oqtane/oqtane.framework/releases/tag/v10.3.3) 
 
 # Oqtane Plus
 
@@ -50,14 +52,17 @@ dotnet run
 
 **Installing using source code from the Dev/Master branch:**
 
-- Install Latest **[.NET  11.0 SDK](https://dotnet.microsoft.com/en-us/download)**.
+- Install **[.NET SDK](https://dotnet.microsoft.com/en-us/download) (10 or 11)**.
 
 - Install the latest edition of [Visual Studio 2026](https://visualstudio.microsoft.com/downloads) with the **ASP.NET and web development** workload enabled. Oqtane works with ALL editions of Visual Studio from Community to Enterprise. If you wish to use LocalDB for development ( not a requirement as Oqtane supports SQLite, mySQL, and PostgreSQL ) you must also install the **Data storage and processing**.  
 
 - Clone (or download) the Oqtane source code to your local system:
 
-  - Dev Branch: git clone https://github.com/oqtane/oqtane.framework
-  - Master Branch: git clone --single-branch --branch master https://github.com/oqtane/oqtane.framework
+  - .NET 11 Development Branch: git clone --single-branch --branch dev https://github.com/oqtane/oqtane.framework
+  - .NET 11 Release Branch: git clone --single-branch --branch master https://github.com/oqtane/oqtane.framework
+
+  - .NET 10 Development Branch: git clone --single-branch --branch maintenance https://github.com/oqtane/oqtane.framework
+  - .NET 10 Release Branch: git clone --single-branch --branch oqtane10 https://github.com/oqtane/oqtane.framework
 
 - Open the **Oqtane.slnx** solution file (make sure you specify Oqtane.Server as the Startup Project)
 
@@ -118,8 +123,16 @@ This project is open source, and therefore is a work in progress...
 Backlog
 - [ ] Native MCP Server
 
+[11.0.1](https://github.com/oqtane/oqtane.framework/releases/tag/v11.0.1) (Dec 15, 2026)
+- [x] Stabilization improvements
+- [x] Security patches
+
 [11.0.0](https://github.com/oqtane/oqtane.framework/releases/tag/v11.0.0) (Nov 18, 2026)
 - [x] Migration to .NET 11
+- [x] Security patches
+
+[10.3.3](https://github.com/oqtane/oqtane.framework/releases/tag/v10.3.3) (Dec 15, 2026)
+- [x] Stabilization improvements
 - [x] Security patches
 
 [10.3.2](https://github.com/oqtane/oqtane.framework/releases/tag/v10.3.2) (Nov 18, 2026)

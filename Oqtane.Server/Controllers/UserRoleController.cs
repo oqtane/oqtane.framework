@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Security.Policy;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oqtane.Enums;
@@ -10,7 +9,6 @@ using Oqtane.Infrastructure;
 using Oqtane.Models;
 using Oqtane.Repository;
 using Oqtane.Security;
-using Oqtane.Services;
 using Oqtane.Shared;
 
 namespace Oqtane.Controllers
@@ -123,39 +121,39 @@ namespace Oqtane.Controllers
 
         private UserRole Filter(UserRole userrole, int userid)
         {
-            // include all properties if authorized
-            if (_userPermissions.IsAuthorized(User, userrole.User.SiteId, EntityNames.UserRole, -1, PermissionNames.Write, RoleNames.Admin))
-            {
-                return userrole;
-            }
-            else
-            {
-                // clone object to avoid mutating cache 
-                UserRole filtered = null;
+            // clone object to avoid mutating cache 
+            UserRole filtered = null;
 
-                if (userrole != null)
+            if (userrole != null)
+            {
+                filtered = new UserRole();
+
+                // include public properties
+                filtered.UserRoleId = userrole.UserRoleId;
+                filtered.UserId = userrole.UserId;
+                filtered.RoleId = userrole.RoleId;
+
+                filtered.User = new User();
+                filtered.User.SiteId = userrole.User.SiteId;
+                filtered.User.UserId = userrole.User.UserId;
+                filtered.User.Username = userrole.User.Username;
+                filtered.User.DisplayName = userrole.User.DisplayName;
+
+                // include private properties if authenticated user is accessing their own user account or is an administrator
+                if (_userPermissions.IsAuthorized(User, userrole.User.SiteId, EntityNames.UserRole, -1, PermissionNames.Write, RoleNames.Admin))
                 {
-                    filtered = new UserRole();
-
-                    // include public properties
-                    filtered.UserRoleId = userrole.UserRoleId;
-                    filtered.UserId = userrole.UserId;
-                    filtered.RoleId = userrole.RoleId;
-
-                    filtered.User = new User();
-                    filtered.User.SiteId = userrole.User.SiteId;
-                    filtered.User.UserId = userrole.User.UserId;
-                    filtered.User.Username = userrole.User.Username;
-                    filtered.User.DisplayName = userrole.User.DisplayName;
-
-                    filtered.Role = new Role();
-                    filtered.Role.SiteId = userrole.Role.SiteId;
-                    filtered.Role.RoleId = userrole.Role.RoleId;
-                    filtered.Role.Name = userrole.Role.Name;
+                    filtered.User.Email = userrole.User.Email;
+                    filtered.User.LastLoginOn = userrole.User.LastLoginOn;
+                    filtered.User.IsDeleted = userrole.User.IsDeleted;
                 }
 
-                return filtered;
+                filtered.Role = new Role();
+                filtered.Role.SiteId = userrole.Role.SiteId;
+                filtered.Role.RoleId = userrole.Role.RoleId;
+                filtered.Role.Name = userrole.Role.Name;
             }
+
+            return filtered;
         }
 
         // POST api/<controller>
@@ -249,30 +247,34 @@ namespace Oqtane.Controllers
             {
                 userRole.Role = _roles.GetRole(userRole.RoleId);
             }
-            if (User.IsInRole(RoleNames.Host))
+            // validate integrity of object
+            if (userRole.RoleId == userRole.Role.RoleId && (userRole.User == null || userRole.UserId == userRole.User.UserId))
             {
-                if (userRole.Role.SiteId == null || userRole.Role.SiteId == _alias.SiteId)
+                if (User.IsInRole(RoleNames.Host))
                 {
-                    // ensure user is registered for the site
-                    var userRoles = _userRoles.GetUserRoles(userRole.UserId, _alias.SiteId);
-                    if (userRoles.Any(item => item.Role.Name == RoleNames.Registered))
-                    {
-                        valid = true;
-                    }
-                }
-            }
-            else
-            {
-                if (userRole.Role.SiteId == _alias.SiteId)
-                {
-                    // only existing host users are allowed to add the host role
-                    if (userRole.Role.Name != RoleNames.Host)
+                    if (userRole.Role.SiteId == null || userRole.Role.SiteId == _alias.SiteId)
                     {
                         // ensure user is registered for the site
-                        var userRoles = _userRoles.GetUserRoles(userRole.UserId, userRole.Role.SiteId.Value);
+                        var userRoles = _userRoles.GetUserRoles(userRole.UserId, _alias.SiteId);
                         if (userRoles.Any(item => item.Role.Name == RoleNames.Registered))
                         {
                             valid = true;
+                        }
+                    }
+                }
+                else
+                {
+                    if (userRole.Role.SiteId == _alias.SiteId)
+                    {
+                        // only existing host users are allowed to add the host role
+                        if (userRole.Role.Name != RoleNames.Host)
+                        {
+                            // ensure user is registered for the site
+                            var userRoles = _userRoles.GetUserRoles(userRole.UserId, userRole.Role.SiteId.Value);
+                            if (userRoles.Any(item => item.Role.Name == RoleNames.Registered))
+                            {
+                                valid = true;
+                            }
                         }
                     }
                 }
