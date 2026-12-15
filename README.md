@@ -12,8 +12,8 @@ Oqtane is being developed based on some fundamental principles which are outline
 
 # Latest Release (December 15, 2026)
 
-[11.0.1](https://github.com/oqtane/oqtane.framework/releases/tag/v11.0.1) 
-[10.3.3](https://github.com/oqtane/oqtane.framework/releases/tag/v10.3.3) 
+.NET 11 [11.0.1](https://github.com/oqtane/oqtane.framework/releases/tag/v11.0.1) 
+.NET 10 [10.3.3](https://github.com/oqtane/oqtane.framework/releases/tag/v10.3.3) 
 
 # Oqtane Plus
 
