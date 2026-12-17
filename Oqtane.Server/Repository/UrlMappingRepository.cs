@@ -137,40 +137,44 @@ namespace Oqtane.Repository
 
         public UrlMapping GetUrlMapping(int siteId, string url, string referrer)
         {
+            url = (url.StartsWith("/")) ? url.Substring(1) : url;
+            url = (url.Length > 750) ? url.Substring(0, 750) : url;
+
             var alias = _tenantManager.GetAlias();
             var urlMappings = _cache.GetCache(alias, "UrlMappings", entry =>
             {
                 return GetUrlMappings(siteId, true); // only mapped urls
             });
-
-            url = (url.StartsWith("/")) ? url.Substring(1) : url;
-            url = (url.Length > 750) ? url.Substring(0, 750) : url;
-
             var urlMapping = urlMappings.FirstOrDefault(item => item.Url == url);
-
             if (urlMapping == null)
             {
                 var site = _sites.GetSite(siteId);
                 if (site.CaptureBrokenUrls)
                 {
-                    urlMapping = new UrlMapping
+                    // determine url exists but is not mapped
+                    urlMapping = GetUrlMapping(siteId, url);
+                    if (urlMapping == null)
                     {
-                        SiteId = siteId,
-                        Url = url,
-                        MappedUrl = "",
-                        Requests = 1,
-                        Referrer = referrer,
-                        CreatedOn = DateTime.UtcNow,
-                        RequestedOn = DateTime.UtcNow
-                    };
-                    try
-                    {
-                        urlMapping = AddUrlMapping(urlMapping);
+                        urlMapping = new UrlMapping
+                        {
+                            SiteId = siteId,
+                            Url = url,
+                            MappedUrl = "",
+                            Requests = 1,
+                            Referrer = referrer,
+                            CreatedOn = DateTime.UtcNow,
+                            RequestedOn = DateTime.UtcNow
+                        };
+                        try
+                        {
+                            urlMapping = AddUrlMapping(urlMapping);
+                        }
+                        catch
+                        {
+                            // ignore duplicate key exception which can be caused by a race condition
+                        }
                     }
-                    catch
-                    {
-                        // ignore duplicate key exception which can be caused by a race condition
-                    }
+                    urlMapping = null;
                 }
             }
             else
