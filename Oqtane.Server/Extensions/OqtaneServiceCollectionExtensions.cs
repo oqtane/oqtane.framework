@@ -39,6 +39,7 @@ using Radzen;
 using StackExchange.Redis;
 using ZiggyCreatures.Caching.Fusion;
 using ZiggyCreatures.Caching.Fusion.Backplane.StackExchangeRedis;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 using ZiggyCreatures.Caching.Fusion.Locking.Distributed.Redis;
 using ZiggyCreatures.Caching.Fusion.Serialization.SystemTextJson;
 
@@ -631,6 +632,7 @@ namespace Microsoft.Extensions.DependencyInjection
                 // use memory cache (L1 only)
                 services.AddFusionCache()
                     .WithOptions(fusionCacheOptions)
+                    .WithMemoryLocker(new AsyncKeyedMemoryLocker())
                     .WithDefaultEntryOptions(defaultCacheEntryOptions);
             }
             else
@@ -651,6 +653,7 @@ namespace Microsoft.Extensions.DependencyInjection
                     // use memory cache (L1) with distributed cache (L2) and backplane for synchronization across instances
                     services.AddFusionCache()
                         .WithOptions(fusionCacheOptions)
+                        .WithMemoryLocker(new AsyncKeyedMemoryLocker())
                         .WithDefaultEntryOptions(defaultCacheEntryOptions)
                         .WithSerializer(new FusionCacheSystemTextJsonSerializer())
                         .WithRegisteredDistributedCache()
@@ -667,6 +670,7 @@ namespace Microsoft.Extensions.DependencyInjection
                         // use memory cache (L1) with backplane for synchronization across instances
                         services.AddFusionCache()
                             .WithOptions(fusionCacheOptions)
+                            .WithMemoryLocker(new AsyncKeyedMemoryLocker())
                             .WithDefaultEntryOptions(defaultCacheEntryOptions)
                             .WithBackplane(new RedisBackplane(new RedisBackplaneOptions
                             {

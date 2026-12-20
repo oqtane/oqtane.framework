@@ -42,7 +42,7 @@
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
     <PackageReference Include="MailKit" Version="5.1.0" />
-    <PackageReference Include="ZiggyCreatures.FusionCache" Version="2.10.0" />
+    <PackageReference Include="ZiggyCreatures.FusionCache.Locking.AsyncKeyed" Version="2.10.0" />
     <PackageReference Include="ZiggyCreatures.FusionCache.Locking.Distributed.Redis" Version="2.10.0" />
     <PackageReference Include="ZiggyCreatures.FusionCache.Serialization.SystemTextJson" Version="2.10.0" />
     <PackageReference Include="ZiggyCreatures.FusionCache.Backplane.StackExchangeRedis" Version="2.10.0" />
