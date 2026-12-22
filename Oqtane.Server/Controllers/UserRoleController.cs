@@ -142,6 +142,8 @@ namespace Oqtane.Controllers
                 // include private properties if authenticated user is accessing their own user account or is an administrator
                 if (_userPermissions.IsAuthorized(User, userrole.User.SiteId, EntityNames.UserRole, -1, PermissionNames.Write, RoleNames.Admin))
                 {
+                    filtered.EffectiveDate = userrole.EffectiveDate;
+                    filtered.ExpiryDate = userrole.ExpiryDate;
                     filtered.User.Email = userrole.User.Email;
                     filtered.User.LastLoginOn = userrole.User.LastLoginOn;
                     filtered.User.IsDeleted = userrole.User.IsDeleted;
@@ -182,9 +184,13 @@ namespace Oqtane.Controllers
         [Authorize(Policy = $"{EntityNames.UserRole}:{PermissionNames.Write}:{RoleNames.Admin}")]
         public UserRole Put(int id, [FromBody] UserRole userRole)
         {
-            if (ModelState.IsValid && UserRoleValid(userRole) && userRole.UserRoleId == id && _userRoles.GetUserRole(userRole.UserRoleId, false) != null)
+            var existing = _userRoles.GetUserRole(userRole.UserRoleId, false);
+            if (ModelState.IsValid && existing != null && existing.UserRoleId == id)
             {
-                userRole = _userRoles.UpdateUserRole(userRole);
+                // userid, roleid cannot be modified
+                existing.EffectiveDate = userRole.EffectiveDate;
+                existing.ExpiryDate = userRole.ExpiryDate;
+                userRole = _userRoles.UpdateUserRole(existing);
                 _syncManager.AddSyncEvent(_alias, EntityNames.UserRole, userRole.UserRoleId, SyncEventActions.Update);
                 _syncManager.AddSyncEvent(_alias, EntityNames.User, userRole.UserId, SyncEventActions.Reload);
                 _logger.Log(LogLevel.Information, this, LogFunction.Update, "User Role Updated {UserRole}", userRole);
@@ -204,7 +210,7 @@ namespace Oqtane.Controllers
         public void Delete(int id)
         {
             UserRole userRole = _userRoles.GetUserRole(id);
-            if (userRole != null && UserRoleValid(userRole))
+            if (userRole != null && userRole.UserRoleId == id)
             {
                 if (userRole.Role.Name == RoleNames.Registered)
                 {
@@ -244,8 +250,7 @@ namespace Oqtane.Controllers
         {
             var valid = false;
             userRole.Role = _roles.GetRole(userRole.RoleId);
-            // validate integrity of object
-            if (userRole.Role != null && userRole.RoleId == userRole.Role.RoleId && (userRole.User == null || userRole.UserId == userRole.User.UserId))
+            if (userRole.Role != null && (userRole.User == null || userRole.UserId == userRole.User.UserId))
             {
                 if (User.IsInRole(RoleNames.Host))
                 {
