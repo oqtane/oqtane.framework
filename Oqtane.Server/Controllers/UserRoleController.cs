@@ -243,12 +243,9 @@ namespace Oqtane.Controllers
         private bool UserRoleValid(UserRole userRole)
         {
             var valid = false;
-            if (userRole.Role == null)
-            {
-                userRole.Role = _roles.GetRole(userRole.RoleId);
-            }
+            userRole.Role = _roles.GetRole(userRole.RoleId);
             // validate integrity of object
-            if (userRole.RoleId == userRole.Role.RoleId && (userRole.User == null || userRole.UserId == userRole.User.UserId))
+            if (userRole.Role != null && userRole.RoleId == userRole.Role.RoleId && (userRole.User == null || userRole.UserId == userRole.User.UserId))
             {
                 if (User.IsInRole(RoleNames.Host))
                 {
