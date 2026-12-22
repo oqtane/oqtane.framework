@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Security.Claims;
+using System.Security.Policy;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -262,7 +263,7 @@ namespace Oqtane.Controllers
         [HttpPost("signin")]
         public async Task<User> Login([FromBody] User user, bool setCookie, bool isPersistent)
         {
-            if (ModelState.IsValid)
+            if (ModelState.IsValid && user.SiteId == _tenantManager.GetAlias().SiteId)
             {
                 user = await _userManager.LoginUser(user, setCookie, isPersistent);
                 var authenticated = (user != null) ? user.IsAuthenticated : false;
