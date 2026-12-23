@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Security.Claims;
-using System.Security.Policy;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +16,6 @@ using Oqtane.Models;
 using Oqtane.Repository;
 using Oqtane.Security;
 using Oqtane.Shared;
-using Oqtane.UI;
 
 namespace Oqtane.Controllers
 {
@@ -127,8 +125,10 @@ namespace Oqtane.Controllers
                 filtered.UserId = user.UserId;
                 filtered.Username = user.Username;
                 filtered.DisplayName = user.DisplayName;
-                filtered.EmailConfirmed = user.EmailConfirmed; // required for UI flow
-                filtered.TwoFactorRequired = user.TwoFactorRequired; // required for UI flow
+                // required for UI flow
+                filtered.PasswordInvalid = user.PasswordInvalid; 
+                filtered.EmailConfirmed = user.EmailConfirmed; 
+                filtered.TwoFactorRequired = user.TwoFactorRequired; 
 
                 // restricted properties
                 filtered.Password = "";
@@ -225,6 +225,16 @@ namespace Oqtane.Controllers
                 }
                 if (authorized)
                 {
+                    // only administrators can set EmailConfirmed
+                    if (!_userPermissions.IsAuthorized(User, user.SiteId, EntityNames.User, -1, PermissionNames.Write, RoleNames.Admin))
+                    {
+                        user.EmailConfirmed = existing.EmailConfirmed;
+                    }
+                    // TwoFactorRequired can only be set if option is enabled for the site
+                    if (HttpContext.GetSiteSettings().GetValue("LoginOptions:TwoFactor", "false") != "true")
+                    {
+                        user.TwoFactorRequired = existing.TwoFactorRequired;
+                    }
                     user = await _userManager.UpdateUser(user);
                 }
                 else
@@ -310,11 +320,11 @@ namespace Oqtane.Controllers
         [HttpPost("verify")]
         public async Task<User> Verify([FromBody] User user, string token)
         {
-            if (ModelState.IsValid)
+            if (ModelState.IsValid && user.SiteId == _tenantManager.GetAlias().SiteId)
             {
-                user = await _userManager.VerifyEmail(user, token);
+                return await _userManager.VerifyEmail(user, token);
             }
-            return user;
+            return null;
         }
 
         // GET api/<controller>/forgotpassword/x
@@ -347,7 +357,7 @@ namespace Oqtane.Controllers
         [HttpPost("twofactor")]
         public User TwoFactor([FromBody] User user, string token)
         {
-            if (ModelState.IsValid && !string.IsNullOrEmpty(token))
+            if (ModelState.IsValid && user.SiteId == _tenantManager.GetAlias().SiteId && !string.IsNullOrEmpty(token))
             {
                 user = _userManager.VerifyTwoFactor(user, token);
                 var authenticated = (user != null) ? user.IsAuthenticated : false;

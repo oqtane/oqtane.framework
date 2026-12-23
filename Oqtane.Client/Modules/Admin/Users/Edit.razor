@@ -117,6 +117,23 @@
                 </div>
             </div>
             <br /><br />
+            @if (_allowtwofactor)
+            {
+                <Section Name="MFA" Heading="Multi-Factor Authentication" ResourceKey="MFA">
+                    <div class="container">
+                        <div class="row mb-1 align-items-center">
+                            <Oqtane.Modules.Controls.Label Class="col-sm-3" For="twofactor" HelpText="Indicates if you are using two factor authentication. Two factor authentication requires you to enter a verification code sent via email after you sign in." ResourceKey="TwoFactor"></Oqtane.Modules.Controls.Label>
+                            <div class="col-sm-9">
+                                <select id="twofactor" class="form-select" @bind="@_twofactor" required>
+                                    <option value="True">@SharedLocalizer["Yes"]</option>
+                                    <option value="False">@SharedLocalizer["No"]</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </Section>
+                <br />
+            }
             @if (_allowpasskeys)
             {
                 <Section Name="Passkeys" Heading="Passkeys" ResourceKey="Passkeys" Expanded="@((_passkeys.Count > 0).ToString())">
@@ -234,6 +251,7 @@
 
 @code {
     private bool _initialized = false;
+    private bool _allowtwofactor = false;
     private bool _allowpasskeys = false;
     private bool _allowexternallogin = false;
 
@@ -258,6 +276,7 @@
     private string _passwordtype = "password";
     private string _togglepassword = string.Empty;
     private string _confirm = string.Empty;
+    private string _twofactor = "False";
     private List<UserPasskey> _passkeys;
     private List<UserLogin> _logins;
 
@@ -278,6 +297,7 @@
     {
         try
         {
+            _allowtwofactor = (SettingService.GetSetting(PageState.Site.Settings, "LoginOptions:TwoFactor", "false") == "true");
             _allowpasskeys = (SettingService.GetSetting(PageState.Site.Settings, "LoginOptions:Passkeys", "false") == "true");
             _allowexternallogin = (SettingService.GetSetting(PageState.Site.Settings, "ExternalLogin:ProviderType", "") != "") ? true : false;
 
@@ -292,8 +312,8 @@
 
                     _username = user.Username;
                     _email = user.Email;
-                    _confirmed = user.EmailConfirmed.ToString();
                     _displayname = user.DisplayName;
+                    _confirmed = user.EmailConfirmed.ToString();
                     _timezoneid = PageState.User.TimeZoneId;
                     _culturecode = PageState.User.CultureCode;
                     _isdeleted = user.IsDeleted.ToString();
@@ -304,6 +324,7 @@
 
                     _passwordrequirements = await UserService.GetPasswordRequirementsAsync(PageState.Site.SiteId);
                     _togglepassword = SharedLocalizer["ShowPassword"];
+                    _twofactor = user.TwoFactorRequired.ToString();
                     await GetPasskeys();
                     await GetLogins();
 
@@ -375,8 +396,9 @@
                         user.Username = _username;
                         user.Password = _password;
                         user.Email = _email;
-                        user.EmailConfirmed = bool.Parse(_confirmed);
                         user.DisplayName = string.IsNullOrWhiteSpace(_displayname) ? _username : _displayname;
+                        user.EmailConfirmed = bool.Parse(_confirmed);
+                        user.TwoFactorRequired = bool.Parse(_twofactor);
                         user.TimeZoneId = _timezoneid;
                         user.CultureCode = _culturecode;
                         if (UserSecurity.IsAuthorized(PageState.User, RoleNames.Host))

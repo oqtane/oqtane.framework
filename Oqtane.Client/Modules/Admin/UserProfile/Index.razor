@@ -596,9 +596,9 @@
                     var user = PageState.User;
                     user.Username = _username;
                     user.Password = _password;
-                    user.TwoFactorRequired = bool.Parse(_twofactor);
                     user.Email = _email;
                     user.DisplayName = (_displayname == string.Empty ? _username : _displayname);
+                    user.TwoFactorRequired = bool.Parse(_twofactor);
                     user.TimeZoneId = _timezoneid;
                     user.CultureCode = _culturecode;
                     _photofileid = _filemanager.GetFileId();
