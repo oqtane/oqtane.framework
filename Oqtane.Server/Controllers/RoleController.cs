@@ -80,7 +80,7 @@ namespace Oqtane.Controllers
         [Authorize(Policy = $"{EntityNames.Role}:{PermissionNames.Write}:{RoleNames.Admin}")]
         public Role Post([FromBody] Role role)
         {
-            if (ModelState.IsValid && role.SiteId == _alias.SiteId && ValidateRole(-1, role))
+            if (ModelState.IsValid && ValidateRole(-1, role))
             {
                 role = _roles.AddRole(role);
                 _syncManager.AddSyncEvent(_alias, EntityNames.Role, role.RoleId, SyncEventActions.Create);
@@ -100,7 +100,8 @@ namespace Oqtane.Controllers
         [Authorize(Policy = $"{EntityNames.Role}:{PermissionNames.Write}:{RoleNames.Admin}")]
         public Role Put(int id, [FromBody] Role role)
         {
-            if (ModelState.IsValid && role.SiteId == _alias.SiteId && role.RoleId == id && _roles.GetRole(role.RoleId, false) != null && ValidateRole(id, role))
+            var existing = _roles.GetRole(role.RoleId);
+            if (ModelState.IsValid && id == role.RoleId && existing != null && existing.SiteId == _alias.SiteId && ValidateRole(id, role))
             {
                 role = _roles.UpdateRole(role);
                 _syncManager.AddSyncEvent(_alias, EntityNames.Role, role.RoleId, SyncEventActions.Update);
@@ -120,11 +121,11 @@ namespace Oqtane.Controllers
         [Authorize(Policy = $"{EntityNames.Role}:{PermissionNames.Write}:{RoleNames.Admin}")]
         public void Delete(int id)
         {
-            var role = _roles.GetRole(id);
-            if (role != null && !role.IsSystem && role.SiteId == _alias.SiteId)
+            var existing = _roles.GetRole(id);
+            if (existing != null && existing.SiteId == _alias.SiteId && !existing.IsSystem)
             {
-                _roles.DeleteRole(id);
-                _syncManager.AddSyncEvent(_alias, EntityNames.Role, role.RoleId, SyncEventActions.Delete);
+                _roles.DeleteRole(existing.RoleId);
+                _syncManager.AddSyncEvent(_alias, EntityNames.Role, existing.RoleId, SyncEventActions.Delete);
                 _logger.Log(LogLevel.Information, this, LogFunction.Delete, "Role Deleted {RoleId}", id);
             }
             else
@@ -136,12 +137,13 @@ namespace Oqtane.Controllers
 
         private bool ValidateRole(int id, Role role)
         {
-            if(!role.SiteId.HasValue || string.IsNullOrWhiteSpace(role.Name))
+            if (role.SiteId == null || role.SiteId != _alias.SiteId || string.IsNullOrEmpty(role.Name) || role.IsSystem)
             {
                 return false;
             }
 
-            var existingRoles = _roles.GetRoles(role.SiteId.Value, true);
+            // ensure role name is unique for the site (including global roles)
+            var existingRoles = _roles.GetRoles(role.SiteId.Value, true); 
             return !existingRoles.Any(r => r.RoleId != id && r.Name.Equals(role.Name, StringComparison.OrdinalIgnoreCase));
         }
     }
