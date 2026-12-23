@@ -322,29 +322,32 @@ else
                 }
                 else
                 {
-                    if (SettingService.GetSetting(PageState.Site.Settings, "LoginOptions:RequireConfirmedEmail", "true") == "true" && !user.EmailConfirmed)
+                    if (user == null || user.PasswordInvalid)
                     {
-                        AddModuleMessage(Localizer["Message.EmailVerification"], MessageType.Info);
+                        await logger.LogInformation(LogFunction.Security, "Login Failed For Username {Username}", _username);
+                        AddModuleMessage(Localizer["Error.Login.Fail"], MessageType.Error);
                     }
-                    else
+                    else // password valid but user not authenticated, so check for email verification or two factor requirement
                     {
-                        if (SettingService.GetSetting(PageState.Site.Settings, "LoginOptions:TwoFactor", "false") == "required" || (user != null && user.TwoFactorRequired))
+                        if (SettingService.GetSetting(PageState.Site.Settings, "LoginOptions:RequireConfirmedEmail", "false") == "true" && !user.EmailConfirmed)
                         {
-                            _action = "TwoFactor";
-                            validated = false;
-                            AddModuleMessage(Localizer["Message.TwoFactor"], MessageType.Info);
+                            AddModuleMessage(Localizer["Message.EmailVerification"], MessageType.Info);
                         }
                         else
                         {
-                            if (_action != "TwoFactor")
+                            if (SettingService.GetSetting(PageState.Site.Settings, "LoginOptions:TwoFactor", "false") == "required" || user.TwoFactorRequired)
                             {
-                                await logger.LogInformation(LogFunction.Security, "Login Failed For Username {Username}", _username);
-                                AddModuleMessage(Localizer["Error.Login.Fail"], MessageType.Error);
-                            }
-                            else
-                            {
-                                await logger.LogInformation(LogFunction.Security, "Two Factor Verification Failed For Username {Username}", _username);
-                                AddModuleMessage(Localizer["Error.TwoFactor.Fail"], MessageType.Error);
+                                if (_action == "TwoFactor")
+                                {
+                                    await logger.LogInformation(LogFunction.Security, "Two Factor Verification Failed For Username {Username}", _username);
+                                    AddModuleMessage(Localizer["Error.TwoFactor.Fail"], MessageType.Error);
+                                }
+                                else
+                                {
+                                    _action = "TwoFactor";
+                                    validated = false;
+                                    AddModuleMessage(Localizer["Message.TwoFactor"], MessageType.Info);
+                                }
                             }
                         }
                     }

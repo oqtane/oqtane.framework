@@ -261,4 +261,13 @@
   <data name="Message.Username.Invalid" xml:space="preserve">
     <value>The Username Provided Does Not Meet The System Requirement, It Can Only Contains Letters Or Digits And No Spaces.</value>
   </data>
+  <data name="MFA.Heading" xml:space="preserve"> 
+    <value>Multi-Factor Authentication</value>
+  </data>
+  <data name="TwoFactor.HelpText" xml:space="preserve">
+    <value>Indicates if the user must use two factor authentication (entering a verification code sent via email after they sign in).</value>
+  </data>
+  <data name="TwoFactor.Text" xml:space="preserve">
+    <value>Use Two Factor?</value>
+  </data>
 </root>

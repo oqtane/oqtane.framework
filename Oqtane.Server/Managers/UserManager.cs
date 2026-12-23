@@ -246,7 +246,7 @@ namespace Oqtane.Managers
             if (User != null)
             {
                 string siteName = _sites.GetSite(user.SiteId).Name;
-                if (!user.EmailConfirmed && bool.Parse(_settings.GetSettingValue(EntityNames.Site, alias.SiteId, "LoginOptions:RequireConfirmedEmail", "true")))
+                if (!user.EmailConfirmed && bool.Parse(_settings.GetSettingValue(EntityNames.Site, alias.SiteId, "LoginOptions:RequireConfirmedEmail", "false")))
                 {
                     string token = await _identityUserManager.GenerateEmailConfirmationTokenAsync(identityuser);
                     string url = alias.Protocol + alias.Name + "/login?name=" + user.Username + "&token=" + WebUtility.UrlEncode(token);
@@ -318,7 +318,7 @@ namespace Oqtane.Managers
                     await _identityUserManager.UpdateAsync(identityuser); // security stamp not updated
                 }
 
-                if (bool.Parse(_settings.GetSettingValue(EntityNames.Site, alias.SiteId, "LoginOptions:RequireConfirmedEmail", "true")) && !user.IsDeleted)
+                if (bool.Parse(_settings.GetSettingValue(EntityNames.Site, alias.SiteId, "LoginOptions:RequireConfirmedEmail", "false")) && !user.IsDeleted)
                 {
                     if (user.EmailConfirmed)
                     {
@@ -441,7 +441,7 @@ namespace Oqtane.Managers
                         var settings = _settings.GetSettings(EntityNames.Site, user.SiteId);
 
                         // check email confirmation
-                        if (!bool.Parse(_settings.GetSettingValue(settings, "LoginOptions:RequireConfirmedEmail", "true")) || await _identityUserManager.IsEmailConfirmedAsync(identityuser))
+                        if (!bool.Parse(_settings.GetSettingValue(settings, "LoginOptions:RequireConfirmedEmail", "false")) || await _identityUserManager.IsEmailConfirmedAsync(identityuser))
                         {
                             // ensure user is registered for site
                             if (UserSecurity.ContainsRole(user.Roles, RoleNames.Registered))
@@ -532,7 +532,7 @@ namespace Oqtane.Managers
                     {
                         _logger.Log(LogLevel.Information, this, LogFunction.Security, "User Login Failed {Username}", user.Username);
                     }
-                    user = new User { SiteId = user.SiteId, Username = user.Username, IsAuthenticated = false };
+                    user = new User { SiteId = user.SiteId, Username = user.Username, IsAuthenticated = false, PasswordInvalid = true };
                 }
             }
 
@@ -551,12 +551,15 @@ namespace Oqtane.Managers
 
         public async Task<User> VerifyEmail(User user, string token)
         {
-            IdentityUser identityuser = await _identityUserManager.FindByNameAsync(user.Username);
-            if (identityuser != null && !string.IsNullOrEmpty(token))
+            user = GetUser(user.Username, user.SiteId);
+            if (user != null && !string.IsNullOrEmpty(token))
             {
+                IdentityUser identityuser = await _identityUserManager.FindByNameAsync(user.Username);
                 var result = await _identityUserManager.ConfirmEmailAsync(identityuser, token);
                 if (result.Succeeded)
                 {
+                    _syncManager.AddSyncEvent(_tenantManager.GetAlias(), EntityNames.User, user.UserId, SyncEventActions.Update);
+                    _syncManager.AddSyncEvent(_tenantManager.GetAlias(), EntityNames.User, user.UserId, SyncEventActions.Reload);
                     _logger.Log(LogLevel.Information, this, LogFunction.Security, "Email Verified For {Username}", user.Username);
                 }
                 else
@@ -673,11 +676,10 @@ namespace Oqtane.Managers
 
         public User VerifyTwoFactor(User user, string token)
         {
-            user = _users.GetUser(user.Username);
+            user = GetUser(user.Username, user.SiteId);
             if (user != null)
             {
-                var alias = _tenantManager.GetAlias();
-                var twoFactorRequired = _settings.GetSettingValue(EntityNames.Site, alias.SiteId, "LoginOptions:TwoFactor", "false") == "required" || user.TwoFactorRequired;
+                var twoFactorRequired = _settings.GetSettingValue(EntityNames.Site, user.SiteId, "LoginOptions:TwoFactor", "false") == "required" || user.TwoFactorRequired;
                 if (twoFactorRequired && user.TwoFactorCode == token && DateTime.UtcNow < user.TwoFactorExpiry)
                 {
                     user.IsAuthenticated = true;

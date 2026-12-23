@@ -50,7 +50,7 @@ namespace Oqtane.Pages
                             var settings = _settings.GetSettings(EntityNames.Site, user.SiteId);
 
                             // check email confirmation
-                            if (!bool.Parse(_settings.GetSettingValue(settings, "LoginOptions:RequireConfirmedEmail", "true")) || await _identityUserManager.IsEmailConfirmedAsync(identityuser))
+                            if (!bool.Parse(_settings.GetSettingValue(settings, "LoginOptions:RequireConfirmedEmail", "false")) || await _identityUserManager.IsEmailConfirmedAsync(identityuser))
                             {
                                 // check 2 factor authentication
                                 if (_settings.GetSettingValue(settings, "LoginOptions:TwoFactor", "false") == "required" || user.TwoFactorRequired)

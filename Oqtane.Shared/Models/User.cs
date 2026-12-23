@@ -158,6 +158,12 @@ namespace Oqtane.Models
         public bool SuppressNotification { get; set; }
 
         /// <summary>
+        /// Information if the password entered was invalid (set during login)
+        /// </summary>
+        [NotMapped]
+        public bool PasswordInvalid { get; set; }
+
+        /// <summary>
         /// Public User Settings
         /// </summary>
         [NotMapped]
