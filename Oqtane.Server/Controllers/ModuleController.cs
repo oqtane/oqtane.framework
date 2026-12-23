@@ -249,7 +249,7 @@ namespace Oqtane.Controllers
         {
             string content = "";
             var pageModule = _pageModules.GetPageModule(pageid, moduleid);
-            if (pageModule != null && pageModule.Module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Page, pageid, PermissionNames.Edit))
+            if (pageModule != null && pageModule.Module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Module, moduleid, PermissionNames.Edit))
             {
                 content = _modules.ExportModule(moduleid);
                 if (!string.IsNullOrEmpty(content))
@@ -276,7 +276,7 @@ namespace Oqtane.Controllers
         {
             var fileid = -1;
             var pageModule = _pageModules.GetPageModule(pageid, moduleid);
-            if (pageModule != null && pageModule.Module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Page, pageid, PermissionNames.Edit) &&
+            if (pageModule != null && pageModule.Module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Module, moduleid, PermissionNames.Edit) &&
                 _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Folder, folderid, PermissionNames.Edit) && !string.IsNullOrEmpty(filename))
             {
                 // get content
@@ -328,7 +328,7 @@ namespace Oqtane.Controllers
         {
             bool success = false;
             var pageModule = _pageModules.GetPageModule(pageid, moduleid);
-            if (ModelState.IsValid && pageModule != null && pageModule.Module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Page, pageid, PermissionNames.Edit))
+            if (ModelState.IsValid && pageModule != null && pageModule.Module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Module, moduleid, PermissionNames.Edit))
             {
                 success = _modules.ImportModule(pageModule.Module, content, "Import Module");
                 if (success)
