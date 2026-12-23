@@ -250,7 +250,7 @@
     <value>Security</value>
   </data>
   <data name="MFA.Heading" xml:space="preserve">
-    <value>Multi-Factor Authenticationxxx</value>
+    <value>Multi-Factor Authentication</value>
   </data>
   <data name="Passkeys.Heading" xml:space="preserve">
     <value>Passkeys</value>

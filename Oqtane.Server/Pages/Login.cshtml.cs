@@ -32,7 +32,7 @@ namespace Oqtane.Pages
             _logger = logger;
         }
 
-        public async Task<IActionResult> OnPostAsync(string username, string password, bool remember, string returnurl)
+        public async Task<IActionResult> OnPostAsync(string username, string password, bool remember, string code, string returnurl)
         {
             if (!User.Identity.IsAuthenticated && !string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
             {
@@ -49,11 +49,20 @@ namespace Oqtane.Pages
                         {
                             var settings = _settings.GetSettings(EntityNames.Site, user.SiteId);
 
-                            // check 2 factor authentication
-                            if (_settings.GetSettingValue(settings, "LoginOptions:TwoFactor", "false") == "false" && !user.TwoFactorRequired)
+                            // check email confirmation
+                            if (!bool.Parse(_settings.GetSettingValue(settings, "LoginOptions:RequireConfirmedEmail", "true")) || await _identityUserManager.IsEmailConfirmedAsync(identityuser))
                             {
-                                // check email confirmation
-                                if (!bool.Parse(_settings.GetSettingValue(settings, "LoginOptions:RequireConfirmedEmail", "true")) || await _identityUserManager.IsEmailConfirmedAsync(identityuser))
+                                // check 2 factor authentication
+                                if (_settings.GetSettingValue(settings, "LoginOptions:TwoFactor", "false") == "required" || user.TwoFactorRequired)
+                                {
+                                    // validate code
+                                    user = _userManager.VerifyTwoFactor(user, code);
+                                }
+                                else
+                                {
+                                    user.IsAuthenticated = true;
+                                }
+                                if (user != null && user.IsAuthenticated)
                                 {
                                     validuser = true;
                                 }

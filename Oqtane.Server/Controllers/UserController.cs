@@ -127,6 +127,8 @@ namespace Oqtane.Controllers
                 filtered.UserId = user.UserId;
                 filtered.Username = user.Username;
                 filtered.DisplayName = user.DisplayName;
+                filtered.EmailConfirmed = user.EmailConfirmed; // required for UI flow
+                filtered.TwoFactorRequired = user.TwoFactorRequired; // required for UI flow
 
                 // restricted properties
                 filtered.Password = "";
