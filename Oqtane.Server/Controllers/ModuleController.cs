@@ -248,8 +248,8 @@ namespace Oqtane.Controllers
         public string Export(int moduleid, int pageid)
         {
             string content = "";
-            var module = _modules.GetModule(moduleid);
-            if (module != null && module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Page, pageid, PermissionNames.Edit))
+            var pageModule = _pageModules.GetPageModule(pageid, moduleid);
+            if (pageModule != null && pageModule.Module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Module, moduleid, PermissionNames.Edit))
             {
                 content = _modules.ExportModule(moduleid);
                 if (!string.IsNullOrEmpty(content))
@@ -275,12 +275,12 @@ namespace Oqtane.Controllers
         public async Task<int> Export(int moduleid, int pageid, int folderid, string filename)
         {
             var fileid = -1;
-            var module = _modules.GetModule(moduleid);
-            if (module != null && module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Page, pageid, PermissionNames.Edit) &&
-                _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Folder, folderid, PermissionNames.Edit) && !string.IsNullOrEmpty(filename))
+            var pageModule = _pageModules.GetPageModule(pageid, moduleid);
+            if (pageModule != null && pageModule.Module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Module, moduleid, PermissionNames.Edit) &&
+                _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Folder, folderid, PermissionNames.Edit) && !string.IsNullOrEmpty(filename))
             {
                 // get content
-                var content = _modules.ExportModule(module, "Export Module");
+                var content = _modules.ExportModule(pageModule.Module, "Export Module");
 
                 // get folder
                 var folder = _folders.GetFolder(folderid, false);
@@ -290,8 +290,10 @@ namespace Oqtane.Controllers
                 filename = Utilities.GetFriendlyUrl(Path.GetFileNameWithoutExtension(filename)) + ".json";
                 using var stream  = new MemoryStream();
                 using var writer = new StreamWriter(stream);
-                writer.Write(content);
+                await writer.WriteAsync(content);
+                await writer.FlushAsync();
 
+                stream.Position = 0;
                 await folderProvider.AddFileAsync(folder, filename, stream);
                 var fileSize = (int)stream.Length;
                 // register file
@@ -325,10 +327,10 @@ namespace Oqtane.Controllers
         public bool Import(int moduleid, int pageid, [FromBody] string content)
         {
             bool success = false;
-            var module = _modules.GetModule(moduleid);
-            if (ModelState.IsValid && module != null && module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Page, pageid, PermissionNames.Edit))
+            var pageModule = _pageModules.GetPageModule(pageid, moduleid);
+            if (ModelState.IsValid && pageModule != null && pageModule.Module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, pageModule.Module.SiteId, EntityNames.Module, moduleid, PermissionNames.Edit))
             {
-                success = _modules.ImportModule(module, content, "Import Module");
+                success = _modules.ImportModule(pageModule.Module, content, "Import Module");
                 if (success)
                 {
                     _logger.Log(LogLevel.Information, this, LogFunction.Update, "Module Content Imported {ModuleId}", moduleid);
