@@ -172,10 +172,13 @@
     <value>Verification Failed. Please Ensure You Entered The Code Exactly In The Form Provided In Your Email. If You Wish To Request A New Verification Code Please Select The Cancel Option And Sign In Again. </value>
   </data>
   <data name="Message.TwoFactor" xml:space="preserve">
-    <value>A Secure Verification Code Has Been Sent To Your Email Address. Please Enter The Code That You Received. If You Do Not Receive The Code Or You Have Lost Access To Your Email, Please Contact Your Administrator.</value>
+    <value>A Secure Verification Code Has Been Sent To Your Email Address. Please Enter The Code That You Received And Click Login. If You Do Not Receive The Code Or You No Longer Have Access To Your Email, Please Contact Your Administrator.</value>
+  </data>
+  <data name="Message.EmailVerification" xml:space="preserve">
+    <value>The Email Address Associated To Your User Account Is Not Verified. Please Check Your Email For A Message Containing Instructions On How To Verify Your Account. If You Do Not Receive An Email, Please Contact Your Administrator.</value>
   </data>
   <data name="Password.HelpText" xml:space="preserve">
-    <value>Please enter the password related to your account. Remember that passwords are sase sensitive. If you attempt to login to your account multiple times unsuccessfully, you will be locked out for a period of time.</value>
+    <value>Please enter the password related to your account. Remember that passwords are case sensitive. If you attempt to login to your account multiple times unsuccessfully, you will be locked out for a period of time.</value>
   </data>
   <data name="Password.Placeholder" xml:space="preserve">
     <value>Password</value>

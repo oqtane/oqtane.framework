@@ -440,33 +440,33 @@ namespace Oqtane.Managers
                         // get site settings
                         var settings = _settings.GetSettings(EntityNames.Site, user.SiteId);
 
-                        // check 2 factor authentication
-                        if (_settings.GetSettingValue(settings, "LoginOptions:TwoFactor", "false") == "required" || user.TwoFactorRequired)
+                        // check email confirmation
+                        if (!bool.Parse(_settings.GetSettingValue(settings, "LoginOptions:RequireConfirmedEmail", "true")) || await _identityUserManager.IsEmailConfirmedAsync(identityuser))
                         {
-                            string siteName = _sites.GetSite(user.SiteId).Name;
-                            var token = await _identityUserManager.GenerateTwoFactorTokenAsync(identityuser, "Email");
-                            user.TwoFactorCode = token;
-                            user.TwoFactorExpiry = DateTime.UtcNow.AddMinutes(10);
-                            _users.UpdateUser(user);
-                            string subject = _localizer["TwoFactorEmailSubject"];
-                            subject = subject.Replace("[SiteName]", siteName);
-                            string body = _localizer["TwoFactorEmailBody"].Value;
-                            body = body.Replace("[UserDisplayName]", user.DisplayName);
-                            body = body.Replace("[SiteName]", siteName);
-                            body = body.Replace("[Token]", token);
-                            var notification = new Notification(user.SiteId, user, subject, body);
-                            _notifications.AddNotification(notification);
-
-                            _logger.Log(LogLevel.Information, this, LogFunction.Security, "User Verification Notification Sent For {Username}", user.Username);
-                            user.TwoFactorRequired = true;
-                        }
-                        else
-                        {
-                            // check email confirmation
-                            if (!bool.Parse(_settings.GetSettingValue(settings, "LoginOptions:RequireConfirmedEmail", "true")) || await _identityUserManager.IsEmailConfirmedAsync(identityuser))
+                            // ensure user is registered for site
+                            if (UserSecurity.ContainsRole(user.Roles, RoleNames.Registered))
                             {
-                                // ensure user is registered for site
-                                if (UserSecurity.ContainsRole(user.Roles, RoleNames.Registered))
+                                // check 2 factor authentication
+                                if (_settings.GetSettingValue(settings, "LoginOptions:TwoFactor", "false") == "required" || user.TwoFactorRequired)
+                                {
+                                    string siteName = _sites.GetSite(user.SiteId).Name;
+                                    var token = await _identityUserManager.GenerateTwoFactorTokenAsync(identityuser, "Email");
+                                    user.TwoFactorCode = token;
+                                    user.TwoFactorExpiry = DateTime.UtcNow.AddMinutes(10);
+                                    _users.UpdateUser(user);
+                                    string subject = _localizer["TwoFactorEmailSubject"];
+                                    subject = subject.Replace("[SiteName]", siteName);
+                                    string body = _localizer["TwoFactorEmailBody"].Value;
+                                    body = body.Replace("[UserDisplayName]", user.DisplayName);
+                                    body = body.Replace("[SiteName]", siteName);
+                                    body = body.Replace("[Token]", token);
+                                    var notification = new Notification(user.SiteId, user, subject, body);
+                                    _notifications.AddNotification(notification);
+
+                                    _logger.Log(LogLevel.Information, this, LogFunction.Security, "User Verification Notification Sent For {Username}", user.Username);
+                                    user.TwoFactorRequired = true;
+                                }
+                                else
                                 {
                                     user.IsAuthenticated = true;
                                     user.LastLoginOn = DateTime.UtcNow;
@@ -481,29 +481,29 @@ namespace Oqtane.Managers
                                         await _identitySignInManager.SignInAsync(identityuser, isPersistent);
                                     }
                                 }
-                                else
-                                {
-                                    _logger.Log(LogLevel.Information, this, LogFunction.Security, "User Login Denied - User {Username} Is Not An Active Member Of Site {SiteId}", user.Username, user.SiteId);
-                                }
                             }
                             else
                             {
-                                _logger.Log(LogLevel.Information, this, LogFunction.Security, "User Login Denied - User Email Address Not Verified For {Username}", user.Username);
-
-                                // send verification email
-                                var alias = _tenantManager.GetAlias();
-                                string siteName = _sites.GetSite(user.SiteId).Name;
-                                string token = await _identityUserManager.GenerateEmailConfirmationTokenAsync(identityuser);
-                                string url = alias.Protocol + alias.Name + "/login?name=" + user.Username + "&token=" + WebUtility.UrlEncode(token);
-                                string subject = _localizer["VerificationEmailSubject"];
-                                subject = subject.Replace("[SiteName]", siteName);
-                                string body = _localizer["VerificationEmailBody"].Value;
-                                body = body.Replace("[UserDisplayName]", user.DisplayName);
-                                body = body.Replace("[URL]", url);
-                                body = body.Replace("[SiteName]", siteName);
-                                var notification = new Notification(alias.SiteId, user, subject, body);
-                                _notifications.AddNotification(notification);
+                                _logger.Log(LogLevel.Information, this, LogFunction.Security, "User Login Denied - User {Username} Is Not An Active Member Of Site {SiteId}", user.Username, user.SiteId);
                             }
+                        }
+                        else
+                        {
+                            _logger.Log(LogLevel.Information, this, LogFunction.Security, "User Login Denied - User Email Address Not Verified For {Username}", user.Username);
+
+                            // send verification email
+                            var alias = _tenantManager.GetAlias();
+                            string siteName = _sites.GetSite(user.SiteId).Name;
+                            string token = await _identityUserManager.GenerateEmailConfirmationTokenAsync(identityuser);
+                            string url = alias.Protocol + alias.Name + "/login?name=" + user.Username + "&token=" + WebUtility.UrlEncode(token);
+                            string subject = _localizer["VerificationEmailSubject"];
+                            subject = subject.Replace("[SiteName]", siteName);
+                            string body = _localizer["VerificationEmailBody"].Value;
+                            body = body.Replace("[UserDisplayName]", user.DisplayName);
+                            body = body.Replace("[URL]", url);
+                            body = body.Replace("[SiteName]", siteName);
+                            var notification = new Notification(alias.SiteId, user, subject, body);
+                            _notifications.AddNotification(notification);
                         }
                     }
                     else

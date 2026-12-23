@@ -107,6 +107,7 @@
             <br />
             <button type="button" class="btn btn-success" @onclick="Save">@SharedLocalizer["Save"]</button>
             <button type="button" class="btn btn-secondary" @onclick="Cancel">@SharedLocalizer["Cancel"]</button>
+            <button type="button" class="btn btn-danger" @onclick="Logout">@Localizer["Logout Everywhere"]</button>
             <br /><br />
             @if (_allowtwofactor)
             {
@@ -122,6 +123,9 @@
                             </div>
                         </div>
                     </div>
+                    <br />
+                    <button type="button" class="btn btn-success" @onclick="Save">@SharedLocalizer["Save"]</button>
+                    <button type="button" class="btn btn-secondary" @onclick="Cancel">@SharedLocalizer["Cancel"]</button>
                 </Section>
                 <br />
             }
@@ -183,8 +187,6 @@
                 </Section>
                 <br />
             }
-            <br />
-            <button type="button" class="btn btn-danger" @onclick="Logout">@Localizer["Logout Everywhere"]</button>
             <br />
         </TabPanel>
         <TabPanel Name="Profile" Heading="Profile" ResourceKey="Profile">
