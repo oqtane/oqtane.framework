@@ -191,7 +191,8 @@ namespace Oqtane.Controllers
             Page page = null;
             Page parent = _pages.GetPage(id);
             User user = _userPermissions.GetUser(User);
-            if (parent != null && parent.SiteId == _alias.SiteId && parent.IsPersonalizable && user.UserId == int.Parse(userid))
+            if (parent != null && parent.SiteId == _alias.SiteId && parent.IsPersonalizable && user.UserId == int.Parse(userid)
+                && _userPermissions.IsAuthorized(User, parent.SiteId, EntityNames.Page, id, PermissionNames.View))
             {
                 var path = Utilities.GetFriendlyUrl(user.Username);
                 page = _pages.GetPage(parent.Path + "/" + path, parent.SiteId);
@@ -220,7 +221,7 @@ namespace Oqtane.Controllers
                     page = _pages.AddPage(page);
 
                     // copy parent page settings
-                    var settings = _settings.GetSettings(EntityNames.Page, parent.PageId);
+                    var settings = _settings.GetSettings(EntityNames.Page, parent.PageId).Where(i => !i.IsPrivate);
                     foreach (var setting in settings)
                     {
                         _settings.AddSetting(new Setting { EntityName = EntityNames.Page, EntityId = page.PageId, SettingName = setting.SettingName, SettingValue = setting.SettingValue, IsPrivate = setting.IsPrivate });
@@ -228,7 +229,7 @@ namespace Oqtane.Controllers
 
                     // copy modules
                     List<PageModule> pagemodules = _pageModules.GetPageModules(page.SiteId).ToList();
-                    foreach (PageModule pm in pagemodules.Where(item => item.PageId == parent.PageId && !item.IsDeleted))
+                    foreach (PageModule pm in pagemodules.Where(item => item.PageId == parent.PageId && !item.IsDeleted && _userPermissions.IsAuthorized(User, parent.SiteId, EntityNames.Module, item.ModuleId, PermissionNames.View)))
                     {
                         Module module = new Module();
                         module.SiteId = page.SiteId;
