@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Oqtane.Documentation;
 using Oqtane.Modules.HtmlText.Models;
@@ -26,13 +24,11 @@ namespace Oqtane.Modules.HtmlText.Repository
     {
         private readonly IDbContextFactory<HtmlTextContext> _factory;
         private readonly ISettingRepository _settingRepository;
-        private readonly IHttpContextAccessor _accessor;
 
-        public HtmlTextRepository(IDbContextFactory<HtmlTextContext> factory, ISettingRepository settingRepository, IHttpContextAccessor accessor)
+        public HtmlTextRepository(IDbContextFactory<HtmlTextContext> factory, ISettingRepository settingRepository)
         {
             _factory = factory;
             _settingRepository = settingRepository;
-            _accessor = accessor;
         }
 
         public IEnumerable<Models.HtmlText> GetHtmlTexts(int moduleId)

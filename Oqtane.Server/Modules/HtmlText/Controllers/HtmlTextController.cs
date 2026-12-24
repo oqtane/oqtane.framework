@@ -1,15 +1,17 @@
-using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using Oqtane.Shared;
+using Microsoft.AspNetCore.Mvc;
+using Oqtane.Controllers;
+using Oqtane.Documentation;
 using Oqtane.Enums;
 using Oqtane.Infrastructure;
-using Oqtane.Controllers;
-using System.Net;
-using Oqtane.Documentation;
-using System.Collections.Generic;
+using Oqtane.Models;
 using Oqtane.Modules.HtmlText.Services;
-using System.Threading.Tasks;
+using Oqtane.Repository;
+using Oqtane.Shared;
 
 namespace Oqtane.Modules.HtmlText.Controllers
 {
@@ -18,18 +20,22 @@ namespace Oqtane.Modules.HtmlText.Controllers
     public class HtmlTextController : ModuleControllerBase
     {
         private readonly IHtmlTextService _htmlTextService;
+        private readonly IModuleRepository _moduleRepository;
+        private readonly Alias _alias;
 
-        public HtmlTextController(IHtmlTextService htmlTextService, ILogManager logger, IHttpContextAccessor accessor) : base(logger, accessor)
+        public HtmlTextController(IHtmlTextService htmlTextService, IModuleRepository moduleRepository, ITenantManager tenantManagerq, ILogManager logger, IHttpContextAccessor accessor) : base(logger, accessor)
         {
             _htmlTextService = htmlTextService;
+            _moduleRepository = moduleRepository;
+            _alias = tenantManagerq.GetAlias();
         }
 
         // GET: api/<controller>?moduleid=x
         [HttpGet]
-        [Authorize(Roles = RoleNames.Registered)]
+        [Authorize(Policy = PolicyNames.EditModule)]
         public async Task<IEnumerable<Models.HtmlText>> Get(string moduleId)
         {
-            if (int.TryParse(moduleId, out int ModuleId) && IsAuthorizedEntityId(EntityNames.Module, ModuleId))
+            if (int.TryParse(moduleId, out int ModuleId) && IsAuthorizedEntityId(EntityNames.Module, ModuleId) && IsSiteValid(ModuleId))
             {
                 return await _htmlTextService.GetHtmlTextsAsync(ModuleId);
             }
@@ -46,7 +52,7 @@ namespace Oqtane.Modules.HtmlText.Controllers
         [Authorize(Policy = PolicyNames.ViewModule)]
         public async Task<Models.HtmlText> Get(int moduleId, int status)
         {
-            if (IsAuthorizedEntityId(EntityNames.Module, moduleId))
+            if (IsAuthorizedEntityId(EntityNames.Module, moduleId) && IsSiteValid(moduleId))
             {
                 return await _htmlTextService.GetHtmlTextAsync(moduleId, status);
             }
@@ -63,7 +69,7 @@ namespace Oqtane.Modules.HtmlText.Controllers
         [Authorize(Policy = PolicyNames.EditModule)]
         public async Task<Models.HtmlText> Post([FromBody] Models.HtmlText htmlText)
         {
-            if (ModelState.IsValid && IsAuthorizedEntityId(EntityNames.Module, htmlText.ModuleId))
+            if (ModelState.IsValid && IsAuthorizedEntityId(EntityNames.Module, htmlText.ModuleId) && IsSiteValid(htmlText.ModuleId))
             {
                 return await _htmlTextService.AddHtmlTextAsync(htmlText);
             }
@@ -77,10 +83,10 @@ namespace Oqtane.Modules.HtmlText.Controllers
 
         // PUT api/<controller>
         [HttpPut]
-        [Authorize(Roles = RoleNames.Registered)]
+        [Authorize(Policy = PolicyNames.EditModule)]
         public async Task<Models.HtmlText> Put([FromBody] Models.HtmlText htmlText)
         {
-            if (ModelState.IsValid && IsAuthorizedEntityId(EntityNames.Module, htmlText.ModuleId))
+            if (ModelState.IsValid && IsAuthorizedEntityId(EntityNames.Module, htmlText.ModuleId) && IsSiteValid(htmlText.ModuleId))
             {
                 return await _htmlTextService.UpdateHtmlTextAsync(htmlText);
             }
@@ -97,7 +103,7 @@ namespace Oqtane.Modules.HtmlText.Controllers
         [Authorize(Policy = PolicyNames.EditModule)]
         public async Task Delete(int id, int moduleId)
         {
-            if (IsAuthorizedEntityId(EntityNames.Module, moduleId))
+            if (IsAuthorizedEntityId(EntityNames.Module, moduleId) && IsSiteValid(moduleId))
             {
                 await _htmlTextService.DeleteHtmlTextAsync(id, moduleId);
             }
@@ -106,6 +112,12 @@ namespace Oqtane.Modules.HtmlText.Controllers
                 _logger.Log(LogLevel.Error, this, LogFunction.Security, "Unauthorized Html/Text Delete Attempt {HtmlTextId}", id);
                 HttpContext.Response.StatusCode = (int)HttpStatusCode.Forbidden;
             }
+        }
+
+        private bool IsSiteValid(int moduleId)
+        {
+            var module = _moduleRepository.GetModule(moduleId);
+            return module.SiteId == _alias.SiteId;
         }
     }
 }
