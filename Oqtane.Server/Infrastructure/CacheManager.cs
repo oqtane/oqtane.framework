@@ -96,7 +96,10 @@ namespace Oqtane.Infrastructure
 
         private void SetOptions(FusionCacheEntryOptions options, TimeSpan? memoryCacheDuration, TimeSpan? distributedCacheDuration)
         {
-            options.SetMemoryCacheDuration(memoryCacheDuration); // infinite = TimeSpan.MaxValue
+            if (memoryCacheDuration != null) // null = use default entry options
+            {
+                options.SetMemoryCacheDuration(memoryCacheDuration); // infinite = TimeSpan.MaxValue
+            }
             if (distributedCacheDuration == TimeSpan.MinValue)
             {
                 options.SetSkipDistributedCache(true, true);
