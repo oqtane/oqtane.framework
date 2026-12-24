@@ -22,7 +22,6 @@ namespace Oqtane.Modules.HtmlText.Services
     {
         private readonly IHtmlTextRepository _htmlTextRepository;
         private readonly IUserPermissions _userPermissions;
-        private readonly ISettingRepository _settingRepository;
         private readonly IPageModuleRepository _pageModuleRepository;
         private readonly IUserRoleRepository _userRoleRepository;
         private readonly IUserRepository _userRepository;
@@ -34,11 +33,10 @@ namespace Oqtane.Modules.HtmlText.Services
         private readonly IHttpContextAccessor _accessor;
         private readonly Alias _alias;
 
-        public ServerHtmlTextService(IHtmlTextRepository htmlTextRepository, IUserPermissions userPermissions, ISettingRepository settingRepository, IPageModuleRepository pageModuleRepository, IUserRoleRepository userRoleRepository, IUserRepository userRepository, INotificationRepository notificationRepository, ISiteRepository siteRepository, ICacheManager cache, ITenantManager tenantManager, IStringLocalizer<HtmlTextService> localizer, ILogManager logger, IHttpContextAccessor accessor)
+        public ServerHtmlTextService(IHtmlTextRepository htmlTextRepository, IUserPermissions userPermissions, IPageModuleRepository pageModuleRepository, IUserRoleRepository userRoleRepository, IUserRepository userRepository, INotificationRepository notificationRepository, ISiteRepository siteRepository, ICacheManager cache, ITenantManager tenantManager, IStringLocalizer<HtmlTextService> localizer, ILogManager logger, IHttpContextAccessor accessor)
         {
             _htmlTextRepository = htmlTextRepository;
             _userPermissions = userPermissions;
-            _settingRepository = settingRepository;
             _pageModuleRepository = pageModuleRepository;
             _userRoleRepository = userRoleRepository;
             _userRepository = userRepository;
@@ -53,7 +51,7 @@ namespace Oqtane.Modules.HtmlText.Services
 
         public Task<List<Models.HtmlText>> GetHtmlTextsAsync(int moduleId)
         {
-            if (_accessor.HttpContext.User.IsInRole(RoleNames.Registered))
+            if (_userPermissions.IsAuthorized(_accessor.HttpContext.User, _alias.SiteId, EntityNames.Module, moduleId, PermissionNames.Edit))
             {
                 return Task.FromResult(_htmlTextRepository.GetHtmlTexts(moduleId).ToList());
             }
