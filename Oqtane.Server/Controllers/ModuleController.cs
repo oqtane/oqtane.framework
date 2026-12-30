@@ -176,42 +176,54 @@ namespace Oqtane.Controllers
         [Authorize(Roles = RoleNames.Registered)]
         public Module Put(int id, [FromBody] Module module)
         {
-            var _module = _modules.GetModule(module.ModuleId, false);
-
-            if (ModelState.IsValid && module.SiteId == _alias.SiteId && module.ModuleId == id && _module != null && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Module, module.ModuleId, PermissionNames.Edit))
+            var existing = _modules.GetModule(module.ModuleId, false);
+            if (ModelState.IsValid && module.SiteId == _alias.SiteId && module.ModuleId == id
+                && existing != null && existing.SiteId == module.SiteId
+                && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Module, module.ModuleId, PermissionNames.Edit))
             {
-                module = _modules.UpdateModule(module);
-
-                if (_module.AllPages != module.AllPages)
+                var moduleDefinition = _moduleDefinitions.GetModuleDefinition(existing.ModuleDefinitionName, module.SiteId);
+                if (_userPermissions.IsValid(User, module.SiteId, EntityNames.Module, module.ModuleId, moduleDefinition.PermissionNames, module.PermissionList))
                 {
-                    var pageModules = _pageModules.GetPageModules(module.SiteId).ToList();
-                    if (module.AllPages)
+                    module = _modules.UpdateModule(module);
+
+                    if (existing.AllPages != module.AllPages)
                     {
-                        var pageModule = _pageModules.GetPageModule(module.PageModuleId);
-                        var pages = _pages.GetPages(module.SiteId).ToList();
-                        foreach (Page page in pages)
+                        var pageModules = _pageModules.GetPageModules(module.SiteId).ToList();
+                        if (module.AllPages)
                         {
-                            if (!pageModules.Exists(item => item.ModuleId == module.ModuleId && item.PageId == page.PageId) && !page.Path.StartsWith("admin/"))
+                            var pageModule = _pageModules.GetPageModule(module.PageModuleId);
+                            var pages = _pages.GetPages(module.SiteId).ToList();
+                            foreach (Page page in pages)
                             {
-                                _pageModules.AddPageModule(new PageModule { PageId = page.PageId, ModuleId = pageModule.ModuleId, Title = pageModule.Title, Pane = pageModule.Pane, Order = pageModule.Order, ContainerType = pageModule.ContainerType, EffectiveDate = pageModule.EffectiveDate, ExpiryDate = pageModule.ExpiryDate });
+                                if (!pageModules.Exists(item => item.ModuleId == module.ModuleId && item.PageId == page.PageId) && !page.Path.StartsWith("admin/"))
+                                {
+                                    _pageModules.AddPageModule(new PageModule { PageId = page.PageId, ModuleId = pageModule.ModuleId, Title = pageModule.Title, Pane = pageModule.Pane, Order = pageModule.Order, ContainerType = pageModule.ContainerType, EffectiveDate = pageModule.EffectiveDate, ExpiryDate = pageModule.ExpiryDate });
+                                }
+                            }
+                        }
+                        else
+                        {
+                            foreach (var pageModule in pageModules)
+                            {
+                                if (pageModule.ModuleId == module.ModuleId && pageModule.PageModuleId != module.PageModuleId)
+                                {
+                                    _pageModules.DeletePageModule(pageModule.PageModuleId);
+                                }
                             }
                         }
                     }
-                    else
-                    {
-                        foreach (var pageModule in pageModules)
-                        {
-                            if (pageModule.ModuleId == module.ModuleId && pageModule.PageModuleId != module.PageModuleId)
-                            {
-                                _pageModules.DeletePageModule(pageModule.PageModuleId);
-                            }
-                        }
-                    }
+
+                    _syncManager.AddSyncEvent(_alias, EntityNames.Module, module.ModuleId, SyncEventActions.Update);
+                    _syncManager.AddSyncEvent(_alias, EntityNames.Site, _alias.SiteId, SyncEventActions.Refresh);
+                    _logger.Log(LogLevel.Information, this, LogFunction.Update, "Module Updated {Module}", module);
+                }
+                else
+                {
+                    _logger.Log(LogLevel.Error, this, LogFunction.Security, "Unauthorized Module Put Attempt {Module}", module);
+                    HttpContext.Response.StatusCode = (int)HttpStatusCode.Forbidden;
+                    module = null;
                 }
 
-                _syncManager.AddSyncEvent(_alias, EntityNames.Module, module.ModuleId, SyncEventActions.Update);
-                _syncManager.AddSyncEvent(_alias, EntityNames.Site, _alias.SiteId, SyncEventActions.Refresh);
-                _logger.Log(LogLevel.Information, this, LogFunction.Update, "Module Updated {Module}", module);
             }
             else
             {
