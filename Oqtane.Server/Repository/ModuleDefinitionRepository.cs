@@ -19,6 +19,7 @@ namespace Oqtane.Repository
         IEnumerable<ModuleDefinition> GetModuleDefinitions();
         IEnumerable<ModuleDefinition> GetModuleDefinitions(int siteId);
         ModuleDefinition GetModuleDefinition(int moduleDefinitionId, int siteId);
+        ModuleDefinition GetModuleDefinition(string moduleDefinitionName, int siteId);
         void UpdateModuleDefinition(ModuleDefinition moduleDefinition);
         void DeleteModuleDefinition(int moduleDefinitionId);
         ModuleDefinition FilterModuleDefinition(ModuleDefinition moduleDefinition);
@@ -57,6 +58,12 @@ namespace Oqtane.Repository
         {
             List<ModuleDefinition> moduledefinitions = LoadModuleDefinitions(siteId);
             return moduledefinitions.Find(item => item.ModuleDefinitionId == moduleDefinitionId);
+        }
+
+        public ModuleDefinition GetModuleDefinition(string moduleDefinitionName, int siteId)
+        {
+            List<ModuleDefinition> moduledefinitions = LoadModuleDefinitions(siteId);
+            return moduledefinitions.Find(item => item.ModuleDefinitionName == moduleDefinitionName);
         }
 
         public void UpdateModuleDefinition(ModuleDefinition moduleDefinition)
