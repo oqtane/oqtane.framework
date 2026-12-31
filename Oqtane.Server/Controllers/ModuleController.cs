@@ -155,7 +155,9 @@ namespace Oqtane.Controllers
         [Authorize(Roles = RoleNames.Registered)]
         public Module Post([FromBody] Module module)
         {
-            if (ModelState.IsValid && module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Page, module.PageId, PermissionNames.Edit))
+            var moduleDefinitions = _moduleDefinitions.GetModuleDefinitions(module.SiteId).ToList();
+            var moduleDefinition = moduleDefinitions.Find(item => item.ModuleDefinitionName == module.ModuleDefinitionName);
+            if (ModelState.IsValid && module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Page, module.PageId, PermissionNames.Edit) && moduleDefinition != null && moduleDefinition.IsEnabled && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.ModuleDefinition, moduleDefinition.ModuleDefinitionId, PermissionNames.Utilize))
             {
                 var moduleDefinition = _moduleDefinitions.GetModuleDefinition(module.ModuleDefinitionName, module.SiteId);
                 if (moduleDefinition != null && _userPermissions.IsValid(User, module.SiteId, EntityNames.Module, module.ModuleId, moduleDefinition.PermissionNames, module.PermissionList))
