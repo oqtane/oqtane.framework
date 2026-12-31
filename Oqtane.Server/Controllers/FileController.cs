@@ -288,46 +288,54 @@ namespace Oqtane.Controllers
         public async Task Unzip(int id)
         {
             var zipfile = _files.GetFile(id, false);
-            if (zipfile != null && zipfile.Folder.SiteId == _alias.SiteId && zipfile.Extension.ToLower() == "zip")
+            if (zipfile != null && zipfile.Folder != null && zipfile.Folder.SiteId == _alias.SiteId && zipfile.Extension.ToLower() == "zip")
             {
-                // extract files
-                var folderProvider = _storageProviderFactory.GetProvider(zipfile.Folder);
-                using (var archive = new ZipArchive(await folderProvider.GetFileStreamAsync(zipfile)))
+                if (_userPermissions.IsAuthorized(User, zipfile.Folder.SiteId, EntityNames.Folder, zipfile.Folder.FolderId, PermissionNames.Edit))
                 {
-                    foreach (var entry in archive.Entries)
+                    // extract files
+                    var folderProvider = _storageProviderFactory.GetProvider(zipfile.Folder);
+                    using (var archive = new ZipArchive(await folderProvider.GetFileStreamAsync(zipfile)))
                     {
-                        if (HasValidFileExtension(entry.Name) && entry.Name.IsPathOrFileValid())
+                        foreach (var entry in archive.Entries)
                         {
-                            using var memoryStream = new MemoryStream();
-                            await (await entry.OpenAsync()).CopyToAsync(memoryStream);
-                            await folderProvider.AddFileAsync(zipfile.Folder, entry.Name, memoryStream);
-                            var file = await CreateFileAsync(folderProvider, zipfile.Folder.FolderId, entry.Name);
-                            if (file != null)
+                            if (HasValidFileExtension(entry.Name) && entry.Name.IsPathOrFileValid())
                             {
-                                if (file.FileId == 0)
+                                using var memoryStream = new MemoryStream();
+                                await (await entry.OpenAsync()).CopyToAsync(memoryStream);
+                                await folderProvider.AddFileAsync(zipfile.Folder, entry.Name, memoryStream);
+                                var file = await CreateFileAsync(folderProvider, zipfile.Folder.FolderId, entry.Name);
+                                if (file != null)
                                 {
-                                    file = _files.AddFile(file);
+                                    if (file.FileId == 0)
+                                    {
+                                        file = _files.AddFile(file);
+                                    }
+                                    else
+                                    {
+                                        file = _files.UpdateFile(file);
+                                    }
+                                    _syncManager.AddSyncEvent(_alias, EntityNames.File, file.FileId, SyncEventActions.Create);
+                                    _logger.Log(LogLevel.Information, this, LogFunction.Create, "File Extracted {File}", file);
                                 }
-                                else
-                                {
-                                    file = _files.UpdateFile(file);
-                                }
-                                _syncManager.AddSyncEvent(_alias, EntityNames.File, file.FileId, SyncEventActions.Create);
-                                _logger.Log(LogLevel.Information, this, LogFunction.Create, "File Extracted {File}", file);
+                            }
+                            else
+                            {
+                                _logger.Log(LogLevel.Error, this, LogFunction.Security, "File Name Is Invalid Or Contains Invalid Extension {File}", entry.Name);
                             }
                         }
-                        else
-                        {
-                            _logger.Log(LogLevel.Error, this, LogFunction.Security, "File Name Is Invalid Or Contains Invalid Extension {File}", entry.Name);
-                        }
                     }
+
+                    // delete zip file
+                    _files.DeleteFile(zipfile.FileId);
+                    await folderProvider.DeleteFileAsync(zipfile);
+
+                    _logger.Log(LogLevel.Information, this, LogFunction.Create, "Zip File Removed {File}", zipfile);
                 }
-
-                // delete zip file
-                _files.DeleteFile(zipfile.FileId);
-                await folderProvider.DeleteFileAsync(zipfile);
-
-                _logger.Log(LogLevel.Information, this, LogFunction.Create, "Zip File Removed {File}", zipfile);
+                else
+                {
+                    _logger.Log(LogLevel.Error, this, LogFunction.Security, "Unauthorized File Unzip Attempt {FolderId}", zipfile.FolderId);
+                    HttpContext.Response.StatusCode = (int)HttpStatusCode.Forbidden;
+                }
             }
             else
             {
