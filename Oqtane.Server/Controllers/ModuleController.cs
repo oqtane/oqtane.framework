@@ -187,9 +187,9 @@ namespace Oqtane.Controllers
         public Module Put(int id, [FromBody] Module module)
         {
             var existing = _modules.GetModule(module.ModuleId, false);
-            if (ModelState.IsValid && module.SiteId == _alias.SiteId && module.ModuleId == id
-                && existing != null && existing.SiteId == module.SiteId && existing.ModuleDefinitionName == module.ModuleDefinitionName
-                && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Module, module.ModuleId, PermissionNames.Edit))
+            if (ModelState.IsValid && module.ModuleId == id && module.SiteId == _alias.SiteId &&
+                existing != null && existing.SiteId == module.SiteId && existing.ModuleDefinitionName == module.ModuleDefinitionName &&
+                _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Module, module.ModuleId, PermissionNames.Edit))
             {
                 var moduleDefinition = _moduleDefinitions.GetModuleDefinition(module.ModuleDefinitionName, module.SiteId);
                 if (moduleDefinition != null && _userPermissions.IsValid(User, module.SiteId, EntityNames.Module, module.ModuleId, moduleDefinition.PermissionNames, module.PermissionList))
