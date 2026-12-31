@@ -1,13 +1,14 @@
-using Microsoft.AspNetCore.Http;
-using Oqtane.Models;
-using System.Linq;
-using System.Security.Claims;
-using Oqtane.Repository;
-using Oqtane.Extensions;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
+using Oqtane.Extensions;
+using Oqtane.Models;
+using Oqtane.Repository;
 using Oqtane.Shared;
+using Oqtane.UI;
 
 namespace Oqtane.Security
 {
@@ -17,6 +18,7 @@ namespace Oqtane.Security
         bool IsAuthorized(ClaimsPrincipal user, int siteId, string entityName, int entityId, string permissionName);
         bool IsAuthorized(ClaimsPrincipal user, string permissionName, List<Permission> permissions);
         bool IsAuthorized(ClaimsPrincipal user, string permissionName, string permissions);
+        bool IsValid(ClaimsPrincipal user, int siteId, string entityName, int entityId, List<Permission> permissions);
         bool IsValid(ClaimsPrincipal user, int siteId, string entityName, int entityId, string permissionNames, List<Permission> permissions);
         User GetUser(ClaimsPrincipal user);
         User GetUser();
@@ -61,20 +63,27 @@ namespace Oqtane.Security
             return UserSecurity.IsAuthorized(GetUser(principal), permissionName, permissionList);
         }
 
+        public bool IsValid(ClaimsPrincipal principal, int siteId, string entityName, int entityId, List<Permission> permissions)
+        {
+            return IsValid(principal, siteId, entityName, entityId, "", permissions);
+        }
+
         public bool IsValid(ClaimsPrincipal principal, int siteId, string entityName, int entityId, string permissionNames, List<Permission> permissions)
         {
             var valid = false;
-            if (permissions != null && permissions.Count != 0)
+            if (permissions != null && permissions.Any())
             {
                 if (string.IsNullOrEmpty(permissionNames))
                 {
                     permissionNames = $"{PermissionNames.View},{PermissionNames.Edit}";
                 }
+                // validate permissions
                 foreach (var permission in permissions)
                 {
                     if (permission.EntityId == -1)
                     {
-                        valid = permission.SiteId == siteId && UserSecurity.IsAuthorized(GetUser(principal), RoleNames.Admin)
+                        // API permissions 
+                        valid = permission.SiteId == siteId 
                             && IsValidPermission(permission.EntityName, permission.PermissionName, permissionNames);
                     }
                     else
@@ -83,6 +92,36 @@ namespace Oqtane.Security
                             && IsValidPermission(permission.EntityName, permission.PermissionName, permissionNames);
                     }
                     if (!valid) break;
+                }
+                if (valid)
+                {
+                    // validate existing permissions
+                    var user = GetUser(principal);
+                    var existing = _permissions.GetPermissions(siteId, entityName, entityId);
+                    foreach (var permission in existing)
+                    {
+                        // administrator role permissions can only be changed by a host
+                        if (permission.RoleName == RoleNames.Admin && !UserSecurity.IsAuthorized(user, RoleNames.Host))
+                        {
+                            valid = permissions.Any(item => item.EntityName == permission.EntityName && item.EntityId == permission.EntityId && item.RoleName == permission.RoleName && item.UserId == permission.UserId && item.IsAuthorized == permission.IsAuthorized);
+                        }
+                        // API permissions can only be changed by a host
+                        if (valid && permission.EntityId == -1 && !UserSecurity.IsAuthorized(user, RoleNames.Host))
+                        {
+                            valid = permissions.Any(item => item.EntityName == permission.EntityName && item.EntityId == permission.EntityId && item.RoleName == permission.RoleName && item.UserId == permission.UserId && item.IsAuthorized == permission.IsAuthorized);
+                        }
+                        if (!valid) break;
+                    }
+                }
+                if (valid)
+                {
+                    // ensure Admin or Host is able to access all permissions
+                    foreach (var permissionname in permissionNames.Split(",", StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var permission = GetPermission(entityName, permissionname);
+                        valid = permissions.Any(item => item.EntityName == permission.EntityName && item.PermissionName == permission.PermissionName && (item.RoleName == RoleNames.Admin || item.RoleName == RoleNames.Host) && item.IsAuthorized);
+                        if (!valid) break;
+                    }
                 }
             }
             return valid;
@@ -93,22 +132,25 @@ namespace Oqtane.Security
             var valid = false;
             foreach (var permissionname in permissionNames.Split(",", StringSplitOptions.RemoveEmptyEntries))
             {
-                var entity = entityName;
-                var permission = permissionname;
-                if (permissionname.Contains(":"))
-                {
-                    // moduledefinition permissionnames can be in the form of "EntityName:PermissionName:Roles"
-                    var segments = permissionname.Split(':');
-                    if (segments.Length == 3)
-                    {
-                        entity = segments[0];
-                        permission = segments[1];
-                    }
-                }
-                valid = permission == permissionName && entity == entityName;
+                var permission = GetPermission(entityName, permissionname);
+                valid = permission.PermissionName == permissionName && permission.EntityName == entityName;
                 if (valid) break;
             }
             return valid;
+        }
+
+        private (string EntityName, string PermissionName) GetPermission(string entityName, string permissionName)
+        {
+            if (permissionName.Contains(":"))
+            {
+                var segments = permissionName.Split(':');
+                if (segments.Length == 3)
+                {
+                    entityName = segments[0];
+                    permissionName = segments[1];
+                }
+            }
+            return (entityName, permissionName);
         }
 
         public User GetUser(ClaimsPrincipal principal)

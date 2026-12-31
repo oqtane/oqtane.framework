@@ -232,8 +232,8 @@
             disabled = true;
         }
 
-        // API permissions can only be changed by an administrator
-        if (GetEntityName(permissionName) != EntityName && !UserSecurity.IsAuthorized(PageState.User, RoleNames.Admin))
+        // API permissions can only be changed by a host
+        if (GetEntityName(permissionName) != EntityName && !UserSecurity.IsAuthorized(PageState.User, RoleNames.Host))
         {
             disabled = true;
         }
