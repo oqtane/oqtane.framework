@@ -131,7 +131,8 @@ namespace Oqtane.Controllers
         [Authorize(Roles = RoleNames.Registered)]
         public Page Post([FromBody] Page page)
         {
-            if (ModelState.IsValid && page.SiteId == _alias.SiteId)
+            if (ModelState.IsValid && page.SiteId == _alias.SiteId && 
+                _userPermissions.IsValid(User, page.SiteId, EntityNames.Page, page.PageId, page.PermissionList))
             {
                 List<Permission> permissions = new List<Permission>();
                 if (page.ParentId != null)
@@ -300,10 +301,11 @@ namespace Oqtane.Controllers
         [Authorize(Roles = RoleNames.Registered)]
         public Page Put(int id, [FromBody] Page page)
         {
-            // get current page
-            var currentPage = _pages.GetPage(page.PageId, false);
-
-            if (ModelState.IsValid && page.SiteId == _alias.SiteId && page.PageId == id && currentPage != null && _userPermissions.IsAuthorized(User, page.SiteId, EntityNames.Page, page.PageId, PermissionNames.Edit))
+            var existing = _pages.GetPage(id, false);
+            if (ModelState.IsValid && page.PageId == id && page.SiteId == _alias.SiteId &&
+                existing != null && existing.SiteId == page.SiteId && page.PageId != page.ParentId &&
+                _userPermissions.IsAuthorized(User, page.SiteId, EntityNames.Page, page.PageId, PermissionNames.Edit) &&
+                _userPermissions.IsValid(User, page.SiteId, EntityNames.Page, page.PageId, page.PermissionList))
             {
                 // get current page permissions
                 var currentPermissions = _permissionRepository.GetPermissions(page.SiteId, EntityNames.Page, page.PageId).ToList();
@@ -311,8 +313,8 @@ namespace Oqtane.Controllers
                 // preserve new path and deleted status
                 var newPath = page.Path;
                 var deleted = page.IsDeleted;
-                page.Path = currentPage.Path;
-                page.IsDeleted = currentPage.IsDeleted;
+                page.Path = existing.Path;
+                page.IsDeleted = existing.IsDeleted;
 
                 // update page
                 UpdatePage(page, page.PageId, page.Path, newPath, deleted);
@@ -365,11 +367,11 @@ namespace Oqtane.Controllers
                 }
 
                 // update child paths
-                if (page.ParentId != currentPage.ParentId)
+                if (page.ParentId != existing.ParentId)
                 {
-                    foreach (Page _page in _pages.GetPages(page.SiteId).Where(item => item.Path.StartsWith(currentPage.Path)).ToList())
+                    foreach (Page _page in _pages.GetPages(page.SiteId).Where(item => item.Path.StartsWith(existing.Path)).ToList())
                     {
-                        _page.Path = _page.Path.Replace(currentPage.Path, page.Path);
+                        _page.Path = _page.Path.Replace(existing.Path, page.Path);
                         _pages.UpdatePage(_page);
                     }
                 }
@@ -377,7 +379,7 @@ namespace Oqtane.Controllers
                 _syncManager.AddSyncEvent(_alias, EntityNames.Site, page.SiteId, SyncEventActions.Refresh);
 
                 // personalized page
-                if (page.UserId != null && currentPage.Path != page.Path)
+                if (page.UserId != null && existing.Path != page.Path)
                 {
                     // set user personalized page path
                     var settingName = $"PersonalizedPagePath:{page.SiteId}:{page.ParentId}";
@@ -459,7 +461,11 @@ namespace Oqtane.Controllers
         [Authorize(Roles = RoleNames.Registered)]
         public void Put(int siteid, int pageid, int? parentid)
         {
-            if (siteid == _alias.SiteId && _pages.GetPage(pageid, false) != null && _userPermissions.IsAuthorized(User, siteid, EntityNames.Page, pageid, PermissionNames.Edit))
+            var existing = _pages.GetPage(pageid, false);
+            var parent = (parentid != null) ? _pages.GetPage(parentid.Value, false) : null;
+            if (siteid == _alias.SiteId && existing != null && existing.SiteId == siteid &&
+                (parentid == null || parent != null && parent.SiteId == siteid) &&
+                _userPermissions.IsAuthorized(User, siteid, EntityNames.Page, pageid, PermissionNames.Edit))
             {
                 int order = 1;
                 List<Page> pages = _pages.GetPages(siteid).ToList();

@@ -5,6 +5,7 @@ using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using Oqtane.Enums;
 using Oqtane.Infrastructure;
@@ -146,7 +147,8 @@ namespace Oqtane.Controllers
         [Authorize(Roles = RoleNames.Registered)]
         public async Task<Folder> Post([FromBody] Folder folder)
         {
-            if (ModelState.IsValid && folder.SiteId == _alias.SiteId)
+            if (ModelState.IsValid && folder.SiteId == _alias.SiteId &&
+                _userPermissions.IsValid(User, folder.SiteId, EntityNames.Folder, folder.FolderId, folder.PermissionList))
             {
                 List<Permission> permissions = new List<Permission>();
                 if (folder.ParentId != null)
@@ -225,7 +227,11 @@ namespace Oqtane.Controllers
         [Authorize(Roles = RoleNames.Registered)]
         public async Task<Folder> PutAsync(int id, [FromBody] Folder folder)
         {
-            if (ModelState.IsValid && folder.SiteId == _alias.SiteId && folder.FolderId == id && _folders.GetFolder(folder.FolderId, false) != null && _userPermissions.IsAuthorized(User, folder.SiteId, EntityNames.Folder, folder.FolderId, PermissionNames.Edit) && folder.FolderId != folder.ParentId)
+            var existing = _folders.GetFolder(id, false);
+            if (ModelState.IsValid && folder.FolderId == id && folder.SiteId == _alias.SiteId &&
+                existing != null && existing.SiteId == folder.SiteId && folder.FolderId != folder.ParentId &&
+                _userPermissions.IsAuthorized(User, folder.SiteId, EntityNames.Folder, folder.FolderId, PermissionNames.Edit) &&
+                _userPermissions.IsValid(User, folder.SiteId, EntityNames.Folder, folder.FolderId, folder.PermissionList))
             {
                 List<Permission> permissions = new List<Permission>();
                 if (folder.ParentId != null)
@@ -261,9 +267,6 @@ namespace Oqtane.Controllers
                     {
                         folder.Path = ""; // only root folder has no parent
                     }
-
-                    // get existing folder
-                    var existing = _folders.GetFolder(id, false);
 
                     if (existing.IsSystem)
                     {
