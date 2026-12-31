@@ -157,10 +157,20 @@ namespace Oqtane.Controllers
         {
             if (ModelState.IsValid && module.SiteId == _alias.SiteId && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Page, module.PageId, PermissionNames.Edit))
             {
-                module = _modules.AddModule(module);
-                _syncManager.AddSyncEvent(_alias, EntityNames.Module, module.ModuleId, SyncEventActions.Create);
-                _syncManager.AddSyncEvent(_alias, EntityNames.Site, _alias.SiteId, SyncEventActions.Refresh);
-                _logger.Log(LogLevel.Information, this, LogFunction.Create, "Module Added {Module}", module);
+                var moduleDefinition = _moduleDefinitions.GetModuleDefinition(module.ModuleDefinitionName, module.SiteId);
+                if (moduleDefinition != null && _userPermissions.IsValid(User, module.SiteId, EntityNames.Module, module.ModuleId, moduleDefinition.PermissionNames, module.PermissionList))
+                {
+                    module = _modules.AddModule(module);
+                    _syncManager.AddSyncEvent(_alias, EntityNames.Module, module.ModuleId, SyncEventActions.Create);
+                    _syncManager.AddSyncEvent(_alias, EntityNames.Site, _alias.SiteId, SyncEventActions.Refresh);
+                    _logger.Log(LogLevel.Information, this, LogFunction.Create, "Module Added {Module}", module);
+                }
+                else
+                {
+                    _logger.Log(LogLevel.Error, this, LogFunction.Security, "Unauthorized Module Post Attempt {Module}", module);
+                    HttpContext.Response.StatusCode = (int)HttpStatusCode.Forbidden;
+                    module = null;
+                }
             }
             else
             {
@@ -178,11 +188,11 @@ namespace Oqtane.Controllers
         {
             var existing = _modules.GetModule(module.ModuleId, false);
             if (ModelState.IsValid && module.SiteId == _alias.SiteId && module.ModuleId == id
-                && existing != null && existing.SiteId == module.SiteId
+                && existing != null && existing.SiteId == module.SiteId && existing.ModuleDefinitionName == module.ModuleDefinitionName
                 && _userPermissions.IsAuthorized(User, module.SiteId, EntityNames.Module, module.ModuleId, PermissionNames.Edit))
             {
-                var moduleDefinition = _moduleDefinitions.GetModuleDefinition(existing.ModuleDefinitionName, module.SiteId);
-                if (_userPermissions.IsValid(User, module.SiteId, EntityNames.Module, module.ModuleId, moduleDefinition.PermissionNames, module.PermissionList))
+                var moduleDefinition = _moduleDefinitions.GetModuleDefinition(module.ModuleDefinitionName, module.SiteId);
+                if (moduleDefinition != null && _userPermissions.IsValid(User, module.SiteId, EntityNames.Module, module.ModuleId, moduleDefinition.PermissionNames, module.PermissionList))
                 {
                     module = _modules.UpdateModule(module);
 
