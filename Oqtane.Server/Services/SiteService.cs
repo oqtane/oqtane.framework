@@ -254,7 +254,7 @@ namespace Oqtane.Services
             var modules = _cache.GetCache(alias, "Modules", entry =>
             {
                 return GetPageModules(siteId);
-            });
+            }, null, TimeSpan.MinValue); // skip distributed caching as app restart must reload module definitions
 
             // trim modules for current page based on user permissions
             var pagemodules = new List<Module>();
