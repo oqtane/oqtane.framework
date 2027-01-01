@@ -352,7 +352,7 @@
     <value>Lifetime:</value>
   </data>
   <data name="Secret.HelpText" xml:space="preserve">
-    <value>If you want to want to provide API access, please specify a secret which will be used to encrypt your tokens. The secret should be 16 characters or more to ensure optimal security. Please note that if you change this secret, all existing tokens will become invalid and will need to be regenerated.</value>
+    <value>If you want to provide API access, please specify a secret which will be used to encrypt your tokens. The secret should be 16 characters or more to ensure optimal security. Please note that if you change this secret, all existing tokens will become invalid and will need to be regenerated.</value>
   </data>
   <data name="Secret.Text" xml:space="preserve">
     <value>Secret:</value>

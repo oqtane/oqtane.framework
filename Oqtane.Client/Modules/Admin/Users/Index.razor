@@ -509,7 +509,7 @@ else
                 </Section>
                 <Section Name="Token" Heading="Token Settings" ResourceKey="TokenSettings">
                     <div class="row mb-1 align-items-center">
-                        <Oqtane.Modules.Controls.Label Class="col-sm-3" For="jwtsecret" HelpText="If you want to want to provide API access, please specify a secret which will be used to encrypt your tokens. The secret should be 16 characters or more to ensure optimal security. Please note that if you change this secret, all existing tokens will become invalid and will need to be regenerated." ResourceKey="Secret">Secret:</Oqtane.Modules.Controls.Label>
+                        <Oqtane.Modules.Controls.Label Class="col-sm-3" For="jwtsecret" HelpText="If you want to provide API access, please specify a secret which will be used to encrypt your tokens. The secret should be 16 characters or more to ensure optimal security. Please note that if you change this secret, all existing tokens will become invalid and will need to be regenerated." ResourceKey="Secret">Secret:</Oqtane.Modules.Controls.Label>
                         <div class="col-sm-9">
                             <div class="input-group">
                                 <input type="@_secrettype" id="jwtsecret" class="form-control" @bind="@_secret" />
